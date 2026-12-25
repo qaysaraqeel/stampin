@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/gambar/logo-app.svg" alt="Logo Stampin" width="112">
+<img src="docs/stampin/logo-app.svg" alt="Logo Stampin" width="112">
 
 # Stampin
 
@@ -18,7 +18,7 @@ Kunjungan sederhana, hubungan yang bermakna.
 
 </div>
 
-<a href="https://stampin-swart.vercel.app"><img src="docs/gambar/landing.jpg" alt="Landing page Stampin dengan kartu loyalitas 3D"></a>
+<a href="https://stampin-swart.vercel.app"><img src="docs/stampin/landing.jpg" alt="Landing page Stampin dengan kartu loyalitas 3D"></a>
 
 ## Tentang Stampin
 
@@ -48,19 +48,19 @@ Kartu di ponsel pelanggan ikut berubah beberapa detik setelah kasir memberi stam
 
 ### Dashboard bisnis
 
-![Ringkasan aktivitas loyalitas bisnis](docs/gambar/overview.jpg)
+![Ringkasan aktivitas loyalitas bisnis](docs/stampin/overview.jpg)
 
 | Desain kartu | Analitik |
 | :---: | :---: |
-| ![Pengaturan desain kartu dan pratinjaunya](docs/gambar/program.jpg) | ![Grafik retensi dan progres kartu](docs/gambar/analytics.jpg) |
+| ![Pengaturan desain kartu dan pratinjaunya](docs/stampin/program.jpg) | ![Grafik retensi dan progres kartu](docs/stampin/analytics.jpg) |
 | **Campaign** | **Super Admin** |
-| ![Rekomendasi campaign dan segmen pelanggan](docs/gambar/campaigns.jpg) | ![Ringkasan semua bisnis](docs/gambar/admin.jpg) |
+| ![Rekomendasi campaign dan segmen pelanggan](docs/stampin/campaigns.jpg) | ![Ringkasan semua bisnis](docs/stampin/admin.jpg) |
 | **Masuk** | **Daftar bisnis** |
-| ![Halaman masuk](docs/gambar/masuk.jpg) | ![Halaman pendaftaran bisnis](docs/gambar/daftar.jpg) |
+| ![Halaman masuk](docs/stampin/masuk.jpg) | ![Halaman pendaftaran bisnis](docs/stampin/daftar.jpg) |
 
 ### Kartu pelanggan
 
-<p align="center"><img src="docs/gambar/kartu-pelanggan.jpg" alt="Kartu loyalitas di ponsel pelanggan" width="300"></p>
+<p align="center"><img src="docs/stampin/kartu-pelanggan.jpg" alt="Kartu loyalitas di ponsel pelanggan" width="300"></p>
 
 Semua nama, nomor, dan angka pada gambar adalah data contoh.
 
