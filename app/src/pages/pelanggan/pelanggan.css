@@ -18,4 +18,4 @@
 .pelanggan-gate .pelanggan-demo{margin-top:16px;font-size:13px}
 .pelanggan-demo strong{color:var(--ink);font-weight:650;letter-spacing:.04em}
 .pelanggan-loading .loading{background:#efefed}
-@media(prefers-color-scheme:dark){.pelanggan-page,.pelanggan-loading .loading{background:#141518}.pelanggan-loading img{filter:invert(1)}.pelanggan-gate{--ink:#f2f2ef;--muted:#a5a6a1;--line:#4a4b50;--page:#141518;--surface:#27282c;--button:#f2f2ef;--on-button:#242326;--error:#f0a090;color-scheme:dark}}
+@media(prefers-color-scheme:dark){.pelanggan-page,.pelanggan-loading .loading{background:#141518}:is(.pelanggan-loading,.pelanggan-gate) img{filter:invert(1)}.pelanggan-gate{--ink:#f2f2ef;--muted:#a5a6a1;--line:#4a4b50;--page:#141518;--surface:#27282c;--button:#f2f2ef;--on-button:#242326;--error:#f0a090;color-scheme:dark}}
