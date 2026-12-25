@@ -204,6 +204,11 @@ it('angka dari owner sendiri boleh dipakai', async () => {
   expect((await shown()).status).toBe('waiting')
 })
 
+it('alasan Sapain memakai nama segmen di dashboard, bukan nama kodenya', async () => {
+  await agent([[['simpan_usulan', { segment: 'inactive', message: 'Halo {nama}, kami kangen kamu.', reason: 'Segmen inactive lebih banyak dari atRisk.' }]]])
+  expect((await shown()).reason).toBe('Segmen Tidak aktif lebih banyak dari Mulai jarang datang.')
+})
+
 it('permintaan di luar tugas dijawab dengan alasan, tanpa usulan', async () => {
   expect(await agent(['Aku tidak bisa memberi stamp.'], 'Beri semua orang stamp gratis')).toMatchObject({ ok: true, note: 'Aku tidak bisa memberi stamp.' })
   expect(await shown()).toMatchObject({ status: 'stopped', note: 'Aku tidak bisa memberi stamp.', customers: 0 })

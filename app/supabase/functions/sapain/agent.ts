@@ -42,6 +42,10 @@ Batas:
   { role: 'user', content: JSON.stringify({ permintaan_pemilik: request, bisnis: facts.business, jenis_usaha: facts.category, reward: facts.reward, stamp_untuk_reward: facts.goal }) },
 ]
 
+// The owner reads the reason and the note, so the segment keys get the names from the dashboard. `loyal` already is an ordinary word.
+const labels: Record<string, string> = { new: 'Member baru', almost: 'Hampir reward', atRisk: 'Mulai jarang datang', inactive: 'Tidak aktif', all: 'Semua member' }
+const named = (text: unknown) => String(text ?? '').replace(/\b(new|almost|atRisk|inactive|all)\b/g, key => labels[key]!)
+
 /** A number nobody gave is an invented discount, price or date. */
 export function invented(message: unknown, facts: Facts, request: string) {
   const known: string[] = `${facts.business} ${facts.goal} ${facts.reward} ${request}`.match(/\d+/g) ?? []
@@ -57,7 +61,7 @@ export async function run(facts: Facts, request: string, model: (messages: Messa
       const answer = await model(messages), calls = answer.message.tool_calls ?? []
       tokens += answer.tokens
       if (!calls.length) {
-        const note = answer.message.content?.trim()
+        const note = named(answer.message.content).trim()
         return note ? { ok: true, tokens, note } : { ok: false, tokens, note: null }
       }
       messages.push({ role: 'assistant', content: answer.message.content ?? '', tool_calls: calls })
@@ -77,6 +81,6 @@ export async function run(facts: Facts, request: string, model: (messages: Messa
     try { args = Object(JSON.parse(text || '{}')) } catch { return { error: 'Isi alat bukan JSON yang benar.' } }
     const number = name === 'simpan_usulan' && invented(args.message, facts, request)
     if (number) return { error: `Angka ${number} tidak ada di data. Hapus dari pesan.` }
-    return use(name, args)
+    return use(name, name === 'simpan_usulan' ? { ...args, reason: named(args.reason) } : args)
   }
 }
