@@ -17,7 +17,7 @@ export function AddMember({ onClose, onAdded }: { onClose: () => void; onAdded: 
       <label className="field">Nama pelanggan<input name="name" maxLength={60} autoComplete="off" required placeholder="Nama pelanggan" /></label>
       <label className="field">Nomor WhatsApp<input type="tel" name="phone" autoComplete="off" required placeholder="+62 812 3456 7890" /></label>
       <label className="consent"><input type="checkbox" name="consent" required /> Pelanggan setuju mendaftar dan membuka kartunya lewat link pribadi.</label>
-      <label className="consent"><input type="checkbox" name="marketing" /> Pelanggan secara terpisah setuju menerima promosi WhatsApp (opsional).</label>
+      <label className="consent"><input type="checkbox" name="marketing" /> Pelanggan secara terpisah setuju menerima promo di kartunya (opsional).</label>
       <p className="modal-note">Ini demo lomba. Jangan masukkan nomor asli orang lain.</p>
     </FormDialog>
   )

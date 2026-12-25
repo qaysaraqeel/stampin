@@ -50,7 +50,7 @@ it('angka bot sama dengan dashboard', async () => {
   expect(people.list).toEqual(data.levels.map(l => ({ name: l.name, n: members.filter(m => m.level === l.id).length })))
   expect((await ask('campaign')).last).toMatchObject({ name: sent.name, sent: sent.recipients.length, returned: returned(sent, data.activities).length })
   expect((await ask('kasir')).list.reduce((sum: number, x: any) => sum + x.n, 0)).toBe((await ask('hariini')).now.stamps)
-  expect(await ask('paket')).toMatchObject({ plan: data.business.plan, balance: data.business.balance, ai: data.ai })
+  expect(await ask('paket')).toMatchObject({ plan: data.business.plan, ai: data.ai })
 })
 
 it('semua jawaban bisa ditulis, tanpa nomor telepon', async () => {

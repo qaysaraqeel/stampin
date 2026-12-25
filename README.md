@@ -28,9 +28,9 @@ Proyek ini masih berupa demo MVP.
 
 | Pengguna | Yang bisa dilakukan |
 | --- | --- |
-| **Pelanggan** | Membuka kartu dari link pribadi, melihat progres stamp, level, dan reward, menampilkan QR ke kasir, memilih satu dari sembilan wajah sebagai avatar, serta membagikan cerita kunjungannya. |
+| **Pelanggan** | Membuka kartu dari link pribadi, melihat progres stamp, level, dan reward, menampilkan QR ke kasir, membaca notifikasi di lonceng, memilih satu dari sembilan wajah sebagai avatar, serta membagikan cerita kunjungannya. |
 | **Pemilik dan kasir** | Memindai kartu dengan kamera, memberi stamp, menukar reward, mengelola member, dan mengatur desain kartu. |
-| **Pemilik** | Membaca analitik kunjungan, memilih segmen pelanggan, menyiapkan campaign dengan draf dari AI, serta menerima laporan harian di Telegram. |
+| **Pemilik** | Membaca analitik kunjungan, meminta Sapain menyiapkan pesan untuk pelanggan yang lama tidak datang, membuat campaign, serta menerima laporan harian di Telegram. |
 | **Super Admin** | Memantau semua bisnis, melihat pembayaran, menangguhkan bisnis, serta membuka atau menutup pendaftaran. |
 
 Kartu di ponsel pelanggan ikut berubah beberapa detik setelah kasir memberi stamp. Saat kartu penuh, pelanggan mendapat reward dan naik level.
@@ -38,6 +38,18 @@ Kartu di ponsel pelanggan ikut berubah beberapa detik setelah kasir memberi stam
 ### Cerita kunjungan
 
 Pelanggan bisa membuka empat slide layar penuh berisi jumlah kunjungan, hari andalan, julukan, dan kartunya. Tiap slide bisa disimpan atau dibagikan sebagai gambar, dalam mode terang atau gelap. Gambar itu tidak memuat nama, nomor HP, Card ID, atau link pribadi.
+
+### Sapain, agen AI
+
+Sapain membantu mengajak kembali pelanggan yang lama tidak datang.
+
+1. **Membaca data.** Dari satu permintaan, Sapain memilih sendiri data yang diperlukan. Yang dibaca hanya angka ringkasan, tanpa nama dan nomor pelanggan.
+2. **Menyusun usulan.** Isinya target pelanggan, pesan, dan alasannya.
+3. **Menunggu keputusan.** Pemilik bisa mengubah pesan, menyetujui, atau menolak. Tanpa persetujuan, tidak ada pesan yang sampai ke pelanggan.
+4. **Menampilkan pesan.** Pesan yang disetujui muncul di lonceng kartu pelanggan, gratis, dan bisa ditarik kapan saja.
+5. **Menghitung hasil.** Dashboard menampilkan berapa penerima yang berkunjung setelah pesan tampil.
+
+Batas ini dijaga aturan database, bukan hanya instruksi ke AI. Sapain tidak punya akses untuk memberi stamp, menukar reward, atau menyetujui usulannya sendiri.
 
 ### Bot Telegram dan AI
 
@@ -62,10 +74,17 @@ Dipakai pemilik usaha dan kasir. Kasir hanya melihat menu yang dibutuhkan untuk 
 | Desain kartu, target stamp, reward, dan level | Data, level, dan progres kartu tiap member |
 | **Analitik** | **Campaign** |
 | ![Grafik retensi, progres kartu, dan status reward](docs/stampin/bisnis-analitik.jpg) | ![Rekomendasi campaign dan segmen pelanggan](docs/stampin/bisnis-campaign.jpg) |
-| Kunjungan ulang, status reward, dan hari ramai | Rekomendasi pesan dan segmen pelanggan |
+| Kunjungan ulang, status reward, dan hari ramai | Rekomendasi Sapain dan segmen pelanggan |
 | **Aktivitas** | **Masuk** |
 | ![Riwayat stamp, reward, dan member baru](docs/stampin/bisnis-aktivitas.jpg) | ![Halaman masuk](docs/stampin/halaman-masuk.jpg) |
 | Riwayat stamp dan reward beserta kasirnya | Satu halaman masuk untuk bisnis dan Super Admin |
+
+### Sapain
+
+| Pemilik memutuskan | Pesan sampai di kartu |
+| :---: | :---: |
+| <img src="docs/stampin/bisnis-sapain.jpg" alt="Usulan Sapain dengan alasan, penerima, pesan, dan tombol Setujui" width="640"> | <img src="docs/stampin/pelanggan-notifikasi.jpg" alt="Lonceng pelanggan berisi pesan bisnis dan notifikasi stamp" width="190"> |
+| Alasan, penerima, dan pesan sebelum disetujui | Pesan bisnis dan notifikasi rutin di satu lonceng |
 
 ### Dashboard Super Admin
 
@@ -237,10 +256,12 @@ Cara tercepat adalah membuka [stampin-swart.vercel.app](https://stampin-swart.ve
 | Berjalan sungguhan | Masih simulasi |
 | --- | --- |
 | Login, pendaftaran, dan pemisahan data antarbisnis | Pembayaran paket |
-| Member, stamp, reward, level, dan riwayat | Kode OTP |
-| Scan QR dengan kamera | Pesan dan campaign WhatsApp |
-| Analitik dan ekspor CSV | Lupa dan ganti password |
-| Laporan dan tanya jawab di Telegram | Pembelian kredit AI |
+| Member, stamp, reward, level, dan riwayat | Kode OTP lewat WhatsApp |
+| Scan QR dengan kamera | Lupa dan ganti password |
+| Notifikasi dan campaign di kartu pelanggan | Pembelian kredit AI |
+| Sapain, agen AI dengan persetujuan pemilik | |
+| Analitik dan ekspor CSV | |
+| Laporan dan tanya jawab di Telegram | |
 | Draf pesan campaign dari AI | |
 
 ## Lisensi dan ucapan terima kasih

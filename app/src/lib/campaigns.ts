@@ -1,7 +1,7 @@
-import type { Activity, Campaign, Level, Member } from './types'
+import type { Activity, Campaign, Level, Member, Proposal } from './types'
 
-/** Price of one simulated message, the same as in send_campaign. */
-export const messageCost = 800
+/** How long a message stays on the customer's card, the same as in private.card_notes. */
+export const cardDays = 14
 const dayMs = 86_400_000
 
 export type SegmentKey = 'new' | 'loyal' | 'almost' | 'atRisk' | 'inactive' | 'all'
@@ -48,6 +48,12 @@ export function audienceFinder(members: Member[], activities: Activity[], now = 
   })
 }
 
+/** An approved proposal of Sapain as a row in the campaign history. */
+export const sapainCampaign = (p: Proposal, members: Member[]): Campaign => ({
+  id: p.id, name: segments[p.segment as SegmentKey].name, channel: 'card', segment: p.segment!, level: null, level_missing: false, level_name: null, message: p.message!, status: 'sent', cost: 0,
+  recipients: p.recipients.map(({ id }) => ({ id, name: members.find(m => m.id === id)?.name ?? 'Member dihapus' })), sent_at: p.decided_at, withdrawn_at: p.status === 'withdrawn' ? p.decided_at : null, updated_at: p.decided_at!, sapain: true,
+})
+
 /** Ids of recipients who visited after the campaign was sent. Not proof that the message brought them back. */
 export function returned(campaign: Campaign, activities: Activity[]) {
   if (!campaign.sent_at) return []
@@ -55,8 +61,15 @@ export function returned(campaign: Campaign, activities: Activity[]) {
   return campaign.recipients.map(person => person.id).filter(id => came.has(id))
 }
 
-export const messageTemplate = (segment: SegmentKey, business: string) =>
-  `${segments[segment].message.replaceAll('{bisnis}', () => business)}\n\nJika tidak ingin menerima promo lagi, sampaikan kepada staf kami.`
+export const messageTemplate = (segment: SegmentKey, business: string) => segments[segment].message.replaceAll('{bisnis}', () => business)
+
+/** `live` means customers can see it on their card now. */
+export function campaignStatus(c: Campaign, now = Date.now()): { text: string; live?: boolean } {
+  if (c.status === 'draft') return { text: 'Draft' }
+  if (c.channel !== 'card') return { text: 'Dikirim · demo' }
+  if (c.withdrawn_at) return { text: 'Ditarik' }
+  return now - Date.parse(c.sent_at!) < cardDays * dayMs ? { text: 'Tampil di kartu', live: true } : { text: 'Selesai' }
+}
 
 /** The message as one member would read it. The top level has no next level, so {naik_level} disappears there. */
 export function personalize(message: string, levels: Level[], member?: Member, level?: number | null) {

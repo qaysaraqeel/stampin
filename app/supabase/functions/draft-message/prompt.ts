@@ -10,7 +10,7 @@ export const tones: Record<string, string> = {
 
 export function prompt(facts: Facts, segment: string, tone: string, topic: string) {
   return [
-    { role: 'system', content: `Kamu menulis pesan promo WhatsApp dalam bahasa Indonesia untuk usaha makanan dan minuman yang memakai kartu stamp digital.
+    { role: 'system', content: `Kamu menulis pesan promo dalam bahasa Indonesia untuk usaha makanan dan minuman yang memakai kartu stamp digital. Pesan tampil di halaman kartu pelanggan.
 Aturan:
 - Balas hanya dengan isi pesan, tanpa judul, tanda kutip, atau penjelasan.
 - Sapa penerima dengan {nama}, tulis persis seperti itu. Boleh memakai {level} untuk nama level member. Jangan memakai kurung lain.
@@ -31,5 +31,5 @@ export function clean(text: unknown, facts: Facts, topic: string) {
   // A number nobody gave it is an invented discount, price or date.
   const known: string[] = `${facts.business} ${facts.goal} ${facts.reward} ${topic}`.match(/\d+/g) ?? []
   if ((message.match(/\d+/g) ?? []).some(n => !known.includes(n))) return null
-  return `${message}\n\nJika tidak ingin menerima promo lagi, sampaikan kepada staf kami.`
+  return message
 }

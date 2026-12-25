@@ -23,8 +23,8 @@ it('bisnis baru terbuka setelah membayar, kosong, dengan warna pilihan', async (
   expect(await pay(A)).toMatchObject({ plan: 'tumbuh', members: 1000, amount: 498_000, method: 'qris', business: 'Kopi Dina' })
   expect(await state(A)).toMatchObject({ open: true, has_business: true })
   const data = await db.as(A, () => db.call<any>('load_dashboard'))
-  expect(data).toMatchObject({ business: { name: 'Kopi Dina', slug: 'kopi-dina', phone: '6281234567890', plan: 'tumbuh', member_limit: 1000, balance: 0 },
-    program: { goal: 10, theme: 'forest' }, staff: [{ name: 'Dina', email: 'a@contoh.id', role: 'owner' }], members: [], cards: [], activities: [], campaigns: [], messages: [] })
+  expect(data).toMatchObject({ business: { name: 'Kopi Dina', slug: 'kopi-dina', phone: '6281234567890', plan: 'tumbuh', member_limit: 1000 },
+    program: { goal: 10, theme: 'forest' }, staff: [{ name: 'Dina', email: 'a@contoh.id', role: 'owner' }], members: [], cards: [], activities: [], campaigns: [], proposals: [] })
   expect(data.levels).toHaveLength(5)
   const joined = await db.as(A, () => db.call<any>('register_member', { p_operator: data.staff[0].id, p_name: 'Rani', p_phone: '081234567891', p_consent: true }))
   expect(await db.call<any>('portal_open', { p_token: joined.token }, 'anon')).toMatchObject({ business: 'Kopi Dina' })

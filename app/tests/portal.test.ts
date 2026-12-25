@@ -13,7 +13,7 @@ it('halaman pelanggan dan pratinjau dashboard menampilkan data yang sama', async
   const open = customerMessage(await db.call<PortalData>('portal_open', { p_token: rani.portal_token }, 'anon'))!
   expect(open.active).toMatchObject({ earned: 9, done: false })
   expect(open.history.at(-1)).toMatchObject({ earned: 10, redeemed: false, expired: false })
-  expect({ ...open, seenLevel: 0 }).toEqual({ ...previewMessage(rani, data.levels), seenLevel: 0 })
+  expect({ ...open, seenLevel: 0, notes: [] }).toEqual({ ...previewMessage(rani, data.levels), seenLevel: 0 })
 })
 it('pelanggan memilih wajah setelah verifikasi, dan dashboard ikut melihatnya', async () => {
   const { token } = await db.join('Pemilih Wajah', '081299990002')

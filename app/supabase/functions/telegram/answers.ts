@@ -8,7 +8,7 @@ export const topics = {
   member: ['Member', 'Total member dan sebaran level'],
   kasir: ['Kasir', 'Stamp per kasir hari ini'],
   campaign: ['Campaign', 'Hasil campaign terakhir'],
-  paket: ['Paket', 'Saldo, kredit AI, dan masa aktif paket'],
+  paket: ['Paket', 'Kredit AI dan masa aktif paket'],
 } as const
 export type Topic = keyof typeof topics
 const names = Object.keys(topics) as Topic[]
@@ -57,8 +57,8 @@ export function answer(topic: Topic, f: any): string {
     case 'member': return text(`${number(f.total)} dari ${number(f.limit)} member`, `Member baru 30 hari terakhir: ${number(f.joined)}`, '', 'Per level:', ...f.list.map((x: any) => `• ${x.name}: ${number(x.n)}`))
     case 'kasir': return f.list.length ? text('stamp per kasir hari ini', ...f.list.map((x: any) => `• ${x.name}: ${number(x.n)} stamp, ${number(x.visits)} kunjungan`)) : text('belum ada stamp hari ini.')
     case 'campaign': return f.plan === 'perkenalan' ? text('Campaign tersedia di paket Tumbuh.') : !f.last ? text('belum ada campaign yang dikirim.')
-      : text('campaign terakhir', `${f.last.name}, ${f.last.day}`, `Penerima: ${number(f.last.sent)} (simulasi)`, `Berkunjung setelahnya: ${number(f.last.returned)}`)
+      : text('campaign terakhir', `${f.last.name}, ${f.last.day}`, `Penerima: ${number(f.last.sent)}`, `Berkunjung setelahnya: ${number(f.last.returned)}`)
     case 'paket': return text(`paket ${f.plan === 'perkenalan' ? 'Perkenalan' : 'Tumbuh'}`, `Aktif sampai: ${f.renews}`, `Member: ${number(f.members)} dari ${number(f.limit)}`,
-      ...(f.plan === 'perkenalan' ? [] : [`Saldo campaign: Rp${number(f.balance)}`]), `Kredit AI tersisa: ${number(Math.max(0, f.ai.quota - f.ai.used) + f.ai.bought)}`)
+      `Kredit AI tersisa: ${number(Math.max(0, f.ai.quota - f.ai.used) + f.ai.bought)}`)
   }
 }

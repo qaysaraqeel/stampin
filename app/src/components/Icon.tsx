@@ -20,7 +20,6 @@ const paths = {
   shield: <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11zM9 12l2 2 4-4" />,
   plus: <path d="M12 5v14M5 12h14" />,
   sparkle: <path d="m12 3 2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4L12 3zM20 2v4m-2-2h4" />,
-  whatsapp: <><path d="M20 11a8 8 0 0 1-8 8 9 9 0 0 1-4-.8L3 20l1.6-5A8 8 0 1 1 20 11z" /><path d="M9 8c0 4 3 6 6 6" /></>,
   telegram: <path d="M21 4 3 11l6 2.5L18 7l-7 8v5l3-3.5 4 2.5z" />,
   close: <path d="m6 6 12 12M18 6 6 18" />,
   bell: <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />,

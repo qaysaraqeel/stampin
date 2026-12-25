@@ -1,4 +1,4 @@
-import type { Activity, AiCredits, Member, Message } from './types'
+import type { Activity, AiCredits, Member } from './types'
 
 /** Agreed draft pricing. Nothing is billed. */
 export const plan = { price: 349_000, members: 500, memberStep: 500, memberStepPrice: 149_000, messages: 100, messageCost: 800 }
@@ -15,9 +15,8 @@ export const price = ({ plan: name, members }: Choice) =>
   name === 'perkenalan' ? 89_000 : plan.price + (members - plan.members) / plan.memberStep * plan.memberStepPrice
 export const period = (choice: Choice) => choice.plan === 'perkenalan' ? 'untuk 3 bulan' : 'per bulan'
 
-/** One OTP per verified new member plus each operational notification, since `start`. Campaigns use the balance instead. */
-export function messagesUsed(members: Member[], activities: Activity[], messages: Message[], start: string) {
+/** One WhatsApp message with an OTP code per verified new member since `start`. Everything else goes to the bell on the card page. */
+export function messagesUsed(members: Member[], activities: Activity[], start: string) {
   const from = Date.parse(start), verified = new Set(members.filter(m => m.verified).map(m => m.id))
   return activities.filter(a => a.type === 'new' && Date.parse(a.created_at) >= from && (a.otp_sent || verified.has(a.member_id))).length
-    + messages.filter(message => !message.campaign && Date.parse(message.created_at) >= from).length
 }

@@ -45,7 +45,7 @@ export default function MemberDrawer({ member, onClose, onDelete }: { member: Me
           </div>
           <PortalSection member={member} />
           <label className="consent campaign-permission"><input type="checkbox" checked={member.marketing_consent} disabled={savingConsent}
-            onChange={e => void saveConsent(e.target.checked)} /> Pelanggan menyetujui promo WhatsApp</label>
+            onChange={e => void saveConsent(e.target.checked)} /> Pelanggan setuju menerima promo di kartunya</label>
           <section className="drawer-section">
             <div className="drawer-section-head"><h3>{isActive ? 'Kartu aktif' : 'Kartu selesai'} · {card.level}</h3>
               {!isActive && <button className="text-btn" onClick={() => setCardChoice(null)}>Kembali ke kartu aktif</button>}</div>

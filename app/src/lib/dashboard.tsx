@@ -39,7 +39,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     const account = result.error || result.data.business ? undefined : await supabase.rpc('signup_state')
     if (turn === latest.current) { // Otherwise a newer request is already running.
       setFailed(Boolean(result.error || account?.error))
-      if (!result.error && result.data.business) setData(result.data as DashboardData)
+      if (!result.error && result.data.business) setData({ proposals: [], ...result.data } as DashboardData) // a database without migration 0013 has no proposals yet
       if (!result.error && !account?.error) setWithout(!account ? undefined : account.data.admin ? 'admin' : account.data.suspended ? 'suspended' : 'unpaid')
     }
     return result.error || !result.data.business ? null : joinMembers(result.data as DashboardData)

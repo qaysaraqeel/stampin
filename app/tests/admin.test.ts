@@ -71,7 +71,6 @@ it('bisnis yang ditangguhkan kehilangan dashboard, kartunya tetap terbuka', asyn
 it('paket bisa diubah selama muat, dan campaign hanya untuk Tumbuh', async () => {
   const campaign = (p: object) => db.as(A, () => db.call<number>('save_campaign', { p_operator: boss, p: { name: 'x', message: 'x', segment: 'all', ...p } }))
   const before = await mine(), draft = await campaign({})
-  await db.as(A, () => db.call('top_up_demo', { p_operator: boss, p_amount: 50_000 }))
   await run('plan', { id, plan: 'tumbuh', members: 2000 })
   expect(await mine()).toMatchObject({ member_limit: 2000, plan_renews: before.plan_renews })
   expect((await load()).log[0].action).toBe('Mengubah paket ke Tumbuh 2.000 member')

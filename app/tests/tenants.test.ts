@@ -67,14 +67,13 @@ describe('data antarbisnis', () => {
     const before = await snapshot(1)
     await other('save_program', { p: { ...(await db.one('select * from program where id = $1', [id])), business: 'Roti Baru', bio: '', theme: 'ocean', goal: 6, custom_levels: true,
       levels: [{ id: 1, name: 'Satu' }, { id: 2, name: 'Dua', goal: 8, reward: 'Dua roti', theme: 'amber' }] } })
-    await other('save_business', { p: { name: 'Roti Lagi', wa_connected: true } })
+    await other('save_business', { p: { name: 'Roti Lagi' } })
     await other('save_staff', { p: { name: 'Kasir', email: 'kasir@contoh.id' } })
-    await other('top_up_demo', { p_amount: 50000 })
     await other('update_member', { p_member: mine.member_id, p_name: 'Rani Dua', p_phone: '081234567891', p_marketing: true })
     await other('give_stamp', { p_card: mine.card_id })
     await other('send_campaign', { p_campaign: await other('save_campaign', { p: { name: 'x', message: 'x', segment: 'all' } }) })
     expect(await snapshot(1)).toBe(before)
-    expect(await db.one('select name, balance from business where id = $1', [id])).toEqual({ name: 'Roti Lagi', balance: 49200 })
+    expect(await db.one('select name from business where id = $1', [id])).toEqual({ name: 'Roti Lagi' })
   })
 
   it('halaman pelanggan memakai bisnis dari linknya, siapa pun yang sedang login', async () => {

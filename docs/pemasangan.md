@@ -17,7 +17,7 @@ Di **Authentication > Users > Add user**, buat satu akun dengan **Auto Confirm U
 
 ## 3. Aktifkan banyak bisnis
 
-Jalankan sembilan file berikut di **SQL Editor**:
+Jalankan sepuluh file berikut di **SQL Editor**:
 
 1. `migrations/0004_many_businesses.sql`
 2. `migrations/0005_signup.sql`
@@ -28,6 +28,7 @@ Jalankan sembilan file berikut di **SQL Editor**:
 7. `migrations/0010_telegram.sql`
 8. `migrations/0011_telegram_answers.sql`
 9. `migrations/0012_story.sql`
+10. `migrations/0013_sapain.sql`
 
 Untuk mencoba pendaftaran bisnis, buka **Authentication > Sign In / Providers**. Nyalakan **Allow new users to sign up** dan matikan **Confirm email**. Pengaturan ini hanya untuk demo, karena siapa pun dapat mendaftar tanpa membuktikan emailnya.
 
@@ -61,6 +62,10 @@ Pasang fungsi server dari folder `app/supabase/functions/draft-message` dengan n
 Buat API key di [Groq](https://console.groq.com/keys), lalu simpan di **Edge Functions > Secrets** dengan nama `GROQ_API_KEY`. Jangan menyimpannya di `.env.local`.
 
 Batas permintaan untuk seluruh Stampin ada di `private.platform_settings.ai_daily_limit`, bawaannya 90 per 24 jam. Setiap owner masih perlu mengaktifkan AI di **Settings > Telegram & AI**.
+
+Untuk agen Sapain, pasang juga folder `app/supabase/functions/sapain` dengan nama `sapain` dan pengaturan yang sama. Kuncinya memakai `GROQ_API_KEY` yang sama. Sapain aktif secara bawaan setelah owner memberi izin AI. Mematikannya di **Settings > Telegram & AI**.
+
+Riwayat contoh Sapain untuk Kedai Bumi terisi bersama migrasinya. Untuk bisnis demo utama, jalankan sekali di SQL Editor: `select private.sample_sapain(1);`. Perintah ini juga menambah beberapa kunjungan contoh, jadi jangan diulang pada data yang sama. Tombol reset demo menjalankannya sendiri.
 
 ## 7. Aktifkan laporan harian Telegram
 

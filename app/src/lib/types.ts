@@ -23,18 +23,23 @@ export type MemberRow = {
 }
 /** A member with the active card and the finished cards, newest first. */
 export type Member = MemberRow & { active: Card; history: Card[] }
-/** `level` is null for every level; `level_missing` when the level of a draft was deleted. */
+/** Channel `whatsapp` only exists in history. `level` is null for every level; `level_missing` when the level of a draft was deleted. */
 export type Campaign = {
-  id: number; name: string; segment: string; level: number | null; level_missing: boolean; level_name: string | null; message: string
-  status: 'draft' | 'sent'; cost: number; recipients: { id: number; name: string }[]; sent_at: string | null; updated_at: string
+  id: number; name: string; channel: 'whatsapp' | 'card'; segment: string; level: number | null; level_missing: boolean; level_name: string | null; message: string
+  status: 'draft' | 'sent'; cost: number; recipients: { id: number; name: string }[]; sent_at: string | null; withdrawn_at: string | null; updated_at: string; sapain?: boolean
 }
-/** Simulated WhatsApp history; `campaign` messages are paid from the balance. */
-export type Message = { id: number; member_id: number; name: string; type: string; campaign: boolean; created_at: string }
 export type Business = {
-  id: number; name: string; bio: string; slug: string; category: string; address: string; phone: string; wa_connected: boolean
-  notify: Record<'new' | 'stamp' | 'unlock' | 'reward', boolean>; balance: number; plan_start: string; plan_renews: string
+  id: number; name: string; bio: string; slug: string; category: string; address: string; phone: string
+  plan_start: string; plan_renews: string
   plan: 'perkenalan' | 'tumbuh'; member_limit: number
-  ai_enabled: boolean
+  ai_enabled: boolean; sapain_enabled: boolean
+}
+/** One run of Sapain. `note` says why there is no proposal; `returned` counts recipients who visited after approval. */
+export type Proposal = {
+  id: number; request: string; status: 'working' | 'waiting' | 'approved' | 'rejected' | 'withdrawn' | 'stopped' | 'expired'
+  segment: string | null; message: string | null; reason: string | null; note: string | null
+  steps: { tool: string; result: { error?: string }; at: string }[]; recipients: { id: number }[]; customers: number; returned: number
+  decided_by: string | null; decided_at: string | null; created_at: string
 }
 /** AI credits: `used` of this month's `quota`, and what is left of the `bought` ones. */
 export type AiCredits = { quota: number; used: number; bought: number }
@@ -45,5 +50,5 @@ export type DashboardData = {
   ai: AiCredits
   telegram: Telegram
   program: Program
-  levels: Level[]; staff: Staff[]; members: MemberRow[]; cards: Card[]; activities: Activity[]; campaigns: Campaign[]; messages: Message[]
+  levels: Level[]; staff: Staff[]; members: MemberRow[]; cards: Card[]; activities: Activity[]; campaigns: Campaign[]; proposals: Proposal[]
 }

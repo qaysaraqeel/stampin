@@ -323,13 +323,12 @@ describe('halaman pelanggan', () => {
   })
 })
 
-describe('campaign dan pesan simulasi', () => {
-  it('memotong saldo sesuai penerima dan hanya terkirim sekali', async () => {
+describe('campaign', () => {
+  it('gratis dan hanya terkirim sekali', async () => {
     const id = await db.call('save_campaign', { p_operator: OWNER, p: { name: 'Halo', segment: 'almost', message: 'Hai {nama}' } })
-    const before = (await db.one('select balance from business')).balance
     const n = await db.call<number>('send_campaign', { p_operator: OWNER, p_campaign: id })
     expect(n).toBe(prototype.audience.almost)
-    expect((await db.one('select balance from business')).balance).toBe(before - n * 800)
+    expect(await db.one('select channel, cost from campaigns where id = $1', [id])).toEqual({ channel: 'card', cost: 0 })
     await rejects(() => db.call('send_campaign', { p_operator: OWNER, p_campaign: id }), /sudah terkirim/)
   })
   it('draft bisa dihapus owner, yang terkirim tidak', async () => {
@@ -343,18 +342,5 @@ describe('campaign dan pesan simulasi', () => {
     await remove(draft)
     await rejects(() => remove(draft), /tidak ditemukan/)
     expect(await db.one('select count(*)::int as n from campaigns where id = $1', [sent])).toEqual({ n: 1 })
-  })
-  it('ditolak kalau saldo kurang', async () => {
-    await db.rows('update business set balance = 799')
-    const id = await db.call('save_campaign', { p_operator: OWNER, p: { name: 'Halo', segment: 'all', message: 'Hai' } })
-    await rejects(() => db.call('send_campaign', { p_operator: OWNER, p_campaign: id }), /Saldo/)
-    await db.call('top_up_demo', { p_operator: OWNER, p_amount: 500000 })
-    expect((await db.one('select balance from business')).balance).toBe(500799)
-  })
-  it('pesan reward tercapai menyebut kenaikan level, hanya saat koneksi demo aktif', async () => {
-    const { id } = await db.member('Rani')
-    await db.call('save_business', { p_operator: OWNER, p: { wa_connected: true } })
-    await db.stamp((await db.active(id)).id)
-    expect((await db.rows('select type from messages')).map((m) => m.type)).toEqual(['Reward tercapai, naik ke level Sahabat'])
   })
 })

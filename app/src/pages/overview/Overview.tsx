@@ -12,16 +12,18 @@ import { activityTypes } from '../../lib/members'
 import { overviewNumbers, stampSeries } from '../../lib/stats'
 import UtilityBar from '../dashboard/UtilityBar'
 import { stampIcons } from '../program/choices'
+import SapainFace from '../campaigns/SapainFace'
 import Start from './Start'
 
 const faceUp = { side: 'front', count: 0 } as const
 
 export default function Overview() {
-  const { business, program, levels, members, activities, operator } = useDashboard()
+  const { business, program, levels, members, activities, operator, proposals } = useDashboard()
   const navigate = useNavigate(), page = useIntro()
   const [scanning, setScanning] = useState(false)
   const [type, setType] = useState('all')
   const n = useMemo(() => overviewNumbers(members, activities), [members, activities])
+  const waiting = operator.role === 'owner' && business.sapain_enabled && proposals.find(p => p.status === 'waiting')
   const list = type === 'all' ? activities : activities.filter(a => (a.was ?? a.type) === type), shown = list.slice(0, 5)
 
   return (
@@ -32,6 +34,10 @@ export default function Overview() {
         <UtilityBar />
       </div>
       <Start onScan={() => setScanning(true)} />
+      {waiting && (
+        <section className="panel sapain-row" aria-label="Usulan Sapain"><SapainFace state="tunggu" />
+          <div><strong>Sapain menunggu keputusanmu</strong><small>{number(waiting.customers)} pelanggan bisa diajak kembali.</small></div><Link className="btn" to="/dashboard/campaigns" state={{ sapain: true }}>Lihat usulan</Link></section>
+      )}
       <section className="metrics" aria-label="Ringkasan loyalty">
         <article className="metric"><div className="metric-top"><span>Total member</span><Icon name="members" size={19} /></div>
           <strong><CountUp text={number(n.members)} /></strong><small>{number(n.joined)} member baru dalam 30 hari</small></article>

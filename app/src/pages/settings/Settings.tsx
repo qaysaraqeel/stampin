@@ -7,11 +7,10 @@ import { date, initial, number, phone, rupiah } from '../../lib/format'
 import { aiLeft, aiPack, messagesUsed, plan, planName, price, type Choice } from '../../lib/plan'
 import { portalLink } from '../../lib/portal'
 import { supabase } from '../../lib/supabase'
-import type { Business as BusinessData } from '../../lib/types'
 import UtilityBar from '../dashboard/UtilityBar'
 
 const tabs = {
-  business: ['Profil Bisnis', 'shop', Business], team: ['Kelola Tim', 'members', Team], whatsapp: ['WhatsApp & Notifikasi', 'whatsapp', WhatsApp],
+  business: ['Profil Bisnis', 'shop', Business], team: ['Kelola Tim', 'members', Team],
   ai: ['Telegram & AI', 'telegram', Ai], account: ['Akun & Keamanan', 'shield', Account], plan: ['Paket & Penggunaan', 'program', Plan],
 } satisfies Record<string, [string, IconName, () => ReactNode]>
 type Tab = keyof typeof tabs
@@ -22,7 +21,7 @@ export default function Settings() {
   const tab = wanted && Object.hasOwn(tabs, wanted) ? wanted : 'business', Panel = tabs[tab][2]
   return (
     <main className="main" id="settings-page">
-      <div className="hero"><div><h1>Settings</h1><p>Kelola bisnis, staf, notifikasi, dan akun.</p></div><UtilityBar /></div>
+      <div className="hero"><div><h1>Settings</h1><p>Kelola bisnis, staf, dan akun.</p></div><UtilityBar /></div>
       <div className="settings-layout">
         <nav className="panel settings-nav" aria-label="Pengaturan bisnis">{(Object.keys(tabs) as Tab[]).map(key => (
           <button key={key} type="button" className="settings-tab" aria-pressed={key === tab} onClick={() => void navigate('/dashboard/settings', { state: { tab: key }, replace: true })}>
@@ -105,31 +104,6 @@ function Team() {
   </>
 }
 
-const alerts: [keyof BusinessData['notify'], string][] = [['new', 'Pendaftaran member'], ['stamp', 'Stamp berhasil ditambahkan'], ['unlock', 'Reward tercapai dan naik level'], ['reward', 'Reward berhasil ditukar']]
-function WhatsApp() {
-  const { business, messages, act, toast } = useDashboard()
-  const [busy, setBusy] = useState(false), on = business.wa_connected
-  async function connect() {
-    setBusy(true)
-    try { await act('save_business', { p: { wa_connected: !on } }); toast(on ? 'Koneksi demo diputuskan.' : 'Koneksi WhatsApp disimulasikan.') } catch (error) { toast((error as Error).message) }
-    setBusy(false)
-  }
-  return <>
-    <div className="settings-heading"><h2>WhatsApp &amp; Notifikasi</h2></div>
-    <div className="wa-connection"><div className="wa-symbol"><Icon name="whatsapp" size={19} /></div>
-      <div className="wa-info"><strong>WhatsApp Business</strong><small>{phone(business.phone)}</small><span className={on ? 'status' : 'status paused'}>{on ? 'Terhubung (demo)' : 'Belum terhubung'}</span></div>
-      <button type="button" className="btn" disabled={busy} onClick={() => void connect()}>{on ? 'Putuskan demo' : 'Hubungkan demo'}</button></div>
-    <p className="settings-note">Integrasi ini hanya simulasi. Tidak ada koneksi atau pesan WhatsApp nyata. Setiap notifikasi memakai 1 pesan dari kuota paket.</p>
-    <div className="settings-divider" /><h3 className="settings-subtitle">Notifikasi pelanggan</h3>
-    <Form submit="Simpan preferensi" onSubmit={async form => { await act('save_business', { p: { notify: Object.fromEntries(alerts.map(([key]) => [key, form.has(key)])) } }); toast('Preferensi notifikasi disimpan.') }}>
-      {alerts.map(([key, label]) => <label key={key} className="setting-toggle-row"><span>{label}</span><input className="setting-switch" type="checkbox" name={key} defaultChecked={business.notify[key]} /><span className="switch-track" aria-hidden="true" /></label>)}
-    </Form>
-    <div className="settings-divider" /><h3 className="settings-subtitle">Aktivitas notifikasi demo</h3>
-    <div className="wa-outbox">{messages.slice(0, 5).map(message => <div key={message.id} className="wa-log-row"><div><strong>{message.name}</strong><small>{message.type}</small></div><span className="staff-status active">Simulasi</span></div>)}</div>
-    {!messages.length && <p className="settings-note">Belum ada notifikasi yang disimulasikan.</p>}
-  </>
-}
-
 function Ai() {
   const { business, ai, telegram, operator, act, toast } = useDashboard()
   const [busy, setBusy] = useState(false), [link, setLink] = useState(''), on = business.ai_enabled
@@ -163,13 +137,16 @@ function Ai() {
     <div className="settings-divider" /><h3 className="settings-subtitle">Izin AI</h3>
     <label className="setting-toggle-row"><span>Izinkan AI untuk draft pesan, saran laporan, dan pertanyaan di Telegram</span><input className="setting-switch" type="checkbox" checked={on} disabled={busy}
       onChange={() => void run('ai_permission', { p_enabled: !on }, on ? 'Fitur AI dimatikan.' : 'Fitur AI aktif.')} /><span className="switch-track" aria-hidden="true" /></label>
-    <p className="settings-note">Yang dikirim ke Groq hanya nama dan jenis bisnis, isi campaign (nama, target, reward), angka ringkasan harian, dan pertanyaan yang kamu ketik di bot. Nama dan nomor pelanggan dari Stampin tidak ikut.</p>
+    <p className="settings-note">Yang dikirim ke Groq hanya nama dan jenis bisnis, isi campaign (nama, target, reward), angka ringkasan, jumlah pelanggan per segmen, serta permintaan yang kamu ketik di bot dan Sapain. Nama dan nomor pelanggan dari Stampin tidak ikut.</p>
+    <label className="setting-toggle-row"><span>Sapain, agen AI yang membantu pelanggan kembali</span><input className="setting-switch" type="checkbox" checked={on && business.sapain_enabled} disabled={busy || !on}
+      onChange={() => void run('sapain_switch', { p_enabled: !business.sapain_enabled }, business.sapain_enabled ? 'Sapain dinonaktifkan.' : 'Sapain aktif.')} /><span className="switch-track" aria-hidden="true" /></label>
+    <p className="settings-note">{on ? 'Sapain hanya menyusun usulan. Pesan tampil ke pelanggan setelah kamu setujui.' : 'Sapain butuh izin AI di atas.'}</p>
     <div className="settings-divider" /><h3 className="settings-subtitle">Kredit AI</h3>
-    <div className="plan-usage"><Usage label="Kredit bulan ini" used={ai.used} limit={ai.quota} note="1 draft atau 1 pertanyaan bebas di Telegram memakai 1 kredit. Laporan harian dan tombol bot gratis. Jatah diperbarui setiap tanggal 1." /></div>
+    <div className="plan-usage"><Usage label="Kredit bulan ini" used={ai.used} limit={ai.quota} note="1 draft, 1 pertanyaan bebas di Telegram, atau 1 kerja Sapain memakai 1 kredit. Laporan harian dan tombol bot gratis. Jatah diperbarui setiap tanggal 1." /></div>
     {business.plan === 'tumbuh' && <><div className="settings-divider" />
     <div className="plan-balance"><div><strong>{number(aiLeft(ai))} kredit</strong><small>Total tersisa, termasuk {number(ai.bought)} kredit tambahan yang tidak hangus.</small></div>
-      <button type="button" className="btn" disabled={busy} onClick={() => void run('buy_ai_credits', {}, `${aiPack.credits} kredit AI ditambahkan dari saldo demo.`)}>Tambah {aiPack.credits} kredit · {rupiah(aiPack.price)}</button></div>
-    <p className="settings-note">Dibayar dari saldo campaign, sekarang {rupiah(business.balance)}. Pembayaran di demo ini simulasi.</p></>}
+      <button type="button" className="btn" disabled={busy} onClick={() => void run('buy_ai_credits', {}, `${aiPack.credits} kredit AI ditambahkan. Tidak ada pembayaran nyata.`)}>Tambah {aiPack.credits} kredit · {rupiah(aiPack.price)}</button></div>
+    <p className="settings-note">Pembayaran di demo ini simulasi.</p></>}
   </>
 }
 
@@ -213,8 +190,8 @@ function Usage({ label, used, limit, note }: { label: string; used: number; limi
   return <div><div className="an-row-label"><span>{label}</span><strong>{number(used)} dari {number(limit)}</strong></div><div className="progress-track"><i style={{ width: `${Math.min(100, used / limit * 100)}%` }} /></div><small>{note}</small></div>
 }
 function Plan() {
-  const { business, members, activities, messages, act, toast } = useDashboard()
-  const used = messagesUsed(members, activities, messages, business.plan_start), over = used - plan.messages
+  const { business, members, activities } = useDashboard()
+  const used = messagesUsed(members, activities, business.plan_start), over = used - plan.messages
   const choice: Choice = { plan: business.plan, members: business.member_limit }, intro = business.plan === 'perkenalan'
   return <>
     <div className="settings-heading"><h2>Paket &amp; Penggunaan</h2></div>
@@ -223,14 +200,7 @@ function Plan() {
     <div className="settings-divider" /><h3 className="settings-subtitle">Penggunaan periode ini</h3>
     <div className="plan-usage">
       <Usage label="Member" used={members.length} limit={business.member_limit} note={intro ? 'Member baru ditolak setelah batas ini tercapai.' : `Tambahan ${plan.memberStep} member ${rupiah(plan.memberStepPrice)} per bulan.`} />
-      {intro ? <small>Pesan OTP untuk verifikasi member sudah termasuk. Campaign tersedia di paket Tumbuh.</small> : <Usage label="Pesan WhatsApp untuk OTP dan notifikasi" used={used} limit={plan.messages} note={over > 0 ? `${number(over)} pesan di luar kuota, biaya tambahan ${rupiah(over * plan.messageCost)}.` : `Di luar kuota ${rupiah(plan.messageCost)} per pesan. Campaign tidak memakai kuota ini.`} />}
+      {intro ? <small>Pesan OTP untuk verifikasi member sudah termasuk. Campaign tersedia di paket Tumbuh.</small> : <Usage label="Pesan WhatsApp untuk OTP" used={used} limit={plan.messages} note={over > 0 ? `${number(over)} pesan di luar kuota, biaya tambahan ${rupiah(over * plan.messageCost)}.` : `Di luar kuota ${rupiah(plan.messageCost)} per pesan. Notifikasi dan campaign gratis di kartu pelanggan.`} />}
     </div>
-    {!intro && <><div className="settings-divider" /><h3 className="settings-subtitle">Saldo campaign</h3>
-    <div className="plan-balance"><div><strong>{rupiah(business.balance)}</strong><small>Cukup untuk {number(Math.floor(business.balance / plan.messageCost))} pesan, {rupiah(plan.messageCost)} per pesan.</small></div>
-      <Form submit="Isi saldo demo" onSubmit={async form => {
-        const amount = Number(form.get('amount'))
-        await act('top_up_demo', { p_amount: amount })
-        toast(`Saldo contoh bertambah ${rupiah(amount)}. Tidak ada pembayaran nyata.`)
-      }}><select className="select" name="amount" aria-label="Nominal isi saldo">{[100_000, 250_000, 500_000].map(n => <option key={n} value={n}>{rupiah(n)}</option>)}</select></Form></div></>}
   </>
 }

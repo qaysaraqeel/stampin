@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import Icon from '../../components/Icon'
 import { still } from '../../components/intro'
+import SapainFace from './SapainFace'
 import { recommendOrder, segments, type SegmentKey } from '../../lib/campaigns'
 
-type Props = { counts: Record<SegmentKey, number>; onUse: (segment: SegmentKey) => void }
+/** With `sapain` the button asks Sapain. `waiting` is the segment of a proposal that still needs an answer. */
+type Props = { counts: Record<SegmentKey, number>; sapain: boolean; waiting?: SegmentKey; onUse: (segment: SegmentKey) => void }
 type Shown = { key: SegmentKey; leaving?: SegmentKey; motion?: 'next' | 'prev' }
 
 /** A stack of suggestions: swipe it, use the arrow keys, or wait for the next one. */
-export default function Recommendation({ counts, onUse }: Props) {
-  const keys = recommendOrder.filter(key => counts[key] > 0), size = keys.length
+export default function Recommendation({ counts, sapain, waiting, onUse }: Props) {
+  const keys = waiting ? [waiting] : recommendOrder.filter(key => counts[key] > 0), size = keys.length
   const [shown, setShown] = useState<Shown>({ key: keys[0] ?? 'all' })
   const current = keys.includes(shown.key) ? shown.key : keys[0] ?? 'all'
   const stack = useRef<HTMLDivElement>(null), drag = useRef<{ id: number; x: number; y: number; dx: number; sideways: boolean } | null>(null)
@@ -57,11 +59,12 @@ export default function Recommendation({ counts, onUse }: Props) {
   const cover = (key: SegmentKey) => {
     const n = counts[key], at = keys.indexOf(key)
     return <>
-      <div className="campaign-folder-cover"><div className="campaign-folder-tab"><Icon name="sparkle" size={19} />Rekomendasi</div>
+      <div className="campaign-folder-cover"><div className="campaign-folder-tab">{sapain ? 'Rekomendasi Sapain' : 'Rekomendasi'}</div>
         {size > 1 && <div className="campaign-stack-controls"><div className="campaign-stack-dots" role="group" aria-label={`Rekomendasi ${at + 1} dari ${size}`}>{keys.map(k => <span key={k} aria-hidden="true" aria-current={k === key} />)}</div></div>}</div>
-      <div className="campaign-folder-body"><h3>{n ? segments[key].short[0] : 'Belum ada penerima.'}</h3><p>{n ? segments[key].short[1] : 'Belum ada member dengan izin promo.'}</p>
+      <div className={`campaign-folder-body ${sapain ? 'sapain-body' : ''}`}><div><h3>{n ? segments[key].short[0] : 'Belum ada penerima.'}</h3><p>{n ? segments[key].short[1] : 'Belum ada member dengan izin promo.'}</p></div>
+        {sapain && <span className="campaign-post-stamp sapain-stamp" aria-hidden="true"><span><SapainFace state={waiting ? 'tunggu' : 'siap'} /></span></span>}
         <div className="campaign-potential"><div><strong>{n}</strong><small>Target pelanggan</small></div>
-          <button type="button" className="btn primary" disabled={!n} onClick={() => onUse(key)}>Gunakan rekomendasi <span className="campaign-action-arrow"><Icon name="arrow" /></span></button></div></div>
+          <button type="button" className="btn primary" disabled={!n && !waiting} onClick={() => onUse(key)}>{waiting ? 'Lihat usulan' : sapain ? 'Minta Sapain' : 'Gunakan rekomendasi'} <span className="campaign-action-arrow"><Icon name="arrow" /></span></button></div></div>
     </>
   }
   return (
