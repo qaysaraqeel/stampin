@@ -1,7 +1,7 @@
 /* Everything is nested under .masuk so it cannot mix with the dashboard styles. */
 .masuk{
 color-scheme:light;
-&{--ink:#222321;--muted:#6b6d67;--line:#e8e9e5;--paper:#f3f3f1;--white:#fff;--accent:#2f6247}
+&{--ink:#222321;--muted:#6b6d67;--line:#e8e9e5;--paper:#f3f3f1;--white:#fff;--accent:#6b45a8}
 *{box-sizing:border-box}
 &{background:var(--paper);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit}
@@ -18,9 +18,9 @@ button:disabled{cursor:not-allowed;opacity:.5}
 .field input{width:100%;min-height:46px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--ink);font-size:16px;font-weight:400}
 }
 /* A dark woven ground in the card's colours fills the page. The form floats over it on the right, the card on the left. */
-@property --k0{syntax:"<color>";inherits:true;initial-value:#123a31}
-@property --k1{syntax:"<color>";inherits:true;initial-value:#3c7454}
-@property --k2{syntax:"<color>";inherits:true;initial-value:#7fa572}
+@property --k0{syntax:"<color>";inherits:true;initial-value:#2b369a}
+@property --k1{syntax:"<color>";inherits:true;initial-value:#8450bd}
+@property --k2{syntax:"<color>";inherits:true;initial-value:#d27cae}
 .masuk{transition:--k0 .5s,--k1 .5s,--k2 .5s;position:relative;isolation:isolate;box-sizing:border-box;overflow:clip;display:grid;grid-template-columns:minmax(0,1fr) minmax(400px,38%);min-height:100dvh;padding:12px;--ground:color-mix(in srgb,var(--k0) 62%,#0b0b10);background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--k1) 50%,transparent),transparent 55%),radial-gradient(ellipse at 45% 110%,color-mix(in srgb,var(--k2) 36%,transparent),transparent 55%),var(--ground)}
 /* The ticket: two pieces with a half-round notch at each end of the perforation. The shadow sits on the pair, so it follows the notches. */
 .masuk-ticket{--notch:12px;container-type:inline-size;grid-area:1/2;align-self:center;justify-self:center;width:100%;max-width:480px;padding:20px clamp(12px,2vw,28px);filter:drop-shadow(0 22px 34px #0b0b1f59)}
