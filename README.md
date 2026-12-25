@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="docs/stampin/logo-app.svg" alt="Logo Stampin" width="112">
+<img src="docs/stampin/logo-ungu.svg" alt="Logo Stampin" width="112">
 
 # Stampin
 
 **Kartu loyalitas digital untuk bisnis F&B.**<br>
 Kunjungan sederhana, hubungan yang bermakna.
 
-**[Buka demo](https://stampin-swart.vercel.app)** · [Fitur](#fitur-utama) · [Teknologi](#teknologi) · [Memulai](#memulai) · [Contoh penggunaan](#contoh-penggunaan) · [Akun demo](#akun-demo)
+**[Buka demo](https://stampin-swart.vercel.app)** · [Fitur](#fitur-utama) · [Pratinjau](#pratinjau) · [Teknologi](#teknologi) · [Memulai](#memulai) · [Contoh penggunaan](#contoh-penggunaan) · [Akun demo](#akun-demo)
 
 ![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)
@@ -46,23 +46,58 @@ Pelanggan bisa membuka empat slide layar penuh berisi jumlah kunjungan, hari and
 - **Pertanyaan bebas.** AI hanya memilih topik yang cocok, lalu angkanya diambil dari database. Data pelanggan di database tidak dikirim ke AI.
 - **Izin dan kredit.** Fitur AI hanya aktif jika pemilik mengizinkannya, dan pemakaiannya dibatasi kredit bulanan tiap bisnis.
 
-### Pratinjau
-
-![Ringkasan aktivitas loyalitas di dashboard bisnis](docs/stampin/overview.jpg)
-
-| Desain kartu | Analitik |
-| :---: | :---: |
-| ![Pengaturan desain kartu dan pratinjaunya](docs/stampin/program.jpg) | ![Grafik retensi dan progres kartu](docs/stampin/analytics.jpg) |
-| **Campaign** | **Super Admin** |
-| ![Rekomendasi campaign dan segmen pelanggan](docs/stampin/campaigns.jpg) | ![Ringkasan semua bisnis](docs/stampin/admin.jpg) |
-| **Masuk** | **Daftar bisnis** |
-| ![Halaman masuk](docs/stampin/halaman-masuk.jpg) | ![Halaman pendaftaran bisnis](docs/stampin/halaman-daftar.jpg) |
-
-| Kartu pelanggan | Jumlah kunjungan | Julukan |
-| :---: | :---: | :---: |
-| ![Kartu loyalitas di ponsel pelanggan](docs/stampin/kartu-member.jpg) | ![Slide cerita berisi jumlah kunjungan](docs/stampin/cerita-kunjungan.jpg) | ![Slide cerita berisi julukan pelanggan](docs/stampin/cerita-julukan.jpg) |
+## Pratinjau
 
 Semua nama, nomor, dan angka pada gambar adalah data contoh.
+
+### Dashboard bisnis
+
+Dipakai pemilik usaha dan kasir. Kasir hanya melihat menu yang dibutuhkan untuk melayani pelanggan.
+
+![Ringkasan aktivitas loyalitas di dashboard bisnis](docs/stampin/bisnis-ringkasan.jpg)
+
+| Program | Member |
+| :---: | :---: |
+| ![Pengaturan desain kartu dan pratinjaunya](docs/stampin/bisnis-program.jpg) | ![Daftar member dengan level dan progres kartu](docs/stampin/bisnis-member.jpg) |
+| Desain kartu, target stamp, reward, dan level | Data, level, dan progres kartu tiap member |
+| **Analitik** | **Campaign** |
+| ![Grafik retensi, progres kartu, dan status reward](docs/stampin/bisnis-analitik.jpg) | ![Rekomendasi campaign dan segmen pelanggan](docs/stampin/bisnis-campaign.jpg) |
+| Kunjungan ulang, status reward, dan hari ramai | Rekomendasi pesan dan segmen pelanggan |
+| **Aktivitas** | **Masuk** |
+| ![Riwayat stamp, reward, dan member baru](docs/stampin/bisnis-aktivitas.jpg) | ![Halaman masuk](docs/stampin/halaman-masuk.jpg) |
+| Riwayat stamp dan reward beserta kasirnya | Satu halaman masuk untuk bisnis dan Super Admin |
+
+### Dashboard Super Admin
+
+Dipakai pengelola Stampin untuk mengawasi semua bisnis. Data pelanggan milik bisnis tidak ditampilkan di sini.
+
+![Ringkasan semua bisnis di dashboard Super Admin](docs/stampin/admin-ringkasan.jpg)
+
+| Bisnis | Pembayaran |
+| :---: | :---: |
+| ![Daftar bisnis dengan paket, kuota member, dan status](docs/stampin/admin-bisnis.jpg) | ![Riwayat pembayaran simulasi](docs/stampin/admin-pembayaran.jpg) |
+| Paket, kuota member, dan status tiap bisnis | Riwayat pembayaran simulasi |
+| **Pengaturan** | **Daftar bisnis** |
+| ![Pengaturan pendaftaran dan bisnis contoh](docs/stampin/admin-pengaturan.jpg) | ![Halaman pendaftaran bisnis](docs/stampin/halaman-daftar.jpg) |
+| Buka atau tutup pendaftaran, dan catatan tindakan | Halaman yang diisi pemilik usaha baru |
+
+### Halaman kartu pelanggan
+
+Dibuka dari link di browser ponsel, tanpa mengunduh aplikasi.
+
+| Buka kartu | Kartu dan level | Sisi stamp |
+| :---: | :---: | :---: |
+| ![Halaman kode OTP](docs/stampin/pelanggan-otp.jpg) | ![Kartu loyalitas dengan progres level](docs/stampin/pelanggan-kartu.jpg) | ![Sisi belakang kartu berisi stamp](docs/stampin/pelanggan-stempel.jpg) |
+| Kode OTP saat pertama kali membuka link | Progres stamp, reward, dan level berikutnya | Putar kartu untuk melihat stamp |
+| **QR kartu** | **Pilih wajah** | **Riwayat kartu** |
+| ![QR kartu untuk dipindai kasir](docs/stampin/pelanggan-qr.jpg) | ![Profil pelanggan dengan sembilan pilihan wajah](docs/stampin/pelanggan-wajah.jpg) | ![Riwayat kartu yang sudah penuh](docs/stampin/pelanggan-riwayat.jpg) |
+| Ditunjukkan ke kasir untuk mendapat stamp | Sembilan wajah, serta mode terang dan gelap | Kartu lama dan status reward |
+
+Empat slide **Buka ceritamu**, yang bisa dibagikan sebagai gambar:
+
+| 1. Kunjungan | 2. Hari andalan | 3. Julukan | 4. Level |
+| :---: | :---: | :---: | :---: |
+| ![Slide jumlah kunjungan](docs/stampin/cerita-kunjungan.jpg) | ![Slide hari yang paling sering dikunjungi](docs/stampin/cerita-hari.jpg) | ![Slide julukan pelanggan](docs/stampin/cerita-julukan-terang.jpg) | ![Slide kartu dan level pelanggan](docs/stampin/cerita-level.jpg) |
 
 ## Teknologi
 
