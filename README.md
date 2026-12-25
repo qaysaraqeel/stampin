@@ -97,7 +97,7 @@ Empat slide **Buka ceritamu**, yang bisa dibagikan sebagai gambar:
 
 | 1. Kunjungan | 2. Hari andalan | 3. Julukan | 4. Level |
 | :---: | :---: | :---: | :---: |
-| ![Slide jumlah kunjungan](docs/stampin/cerita-kunjungan.jpg) | ![Slide hari yang paling sering dikunjungi](docs/stampin/cerita-hari.jpg) | ![Slide julukan pelanggan](docs/stampin/cerita-julukan-terang.jpg) | ![Slide kartu dan level pelanggan](docs/stampin/cerita-level.jpg) |
+| ![Slide jumlah kunjungan](docs/stampin/slide-kunjungan.jpg) | ![Slide hari yang paling sering dikunjungi](docs/stampin/slide-hari.jpg) | ![Slide julukan pelanggan](docs/stampin/slide-julukan.jpg) | ![Slide kartu dan level pelanggan](docs/stampin/slide-level.jpg) |
 
 ## Teknologi
 

@@ -196,7 +196,7 @@ const slides=[
      return {alpha:clamp(q*3),y:(q<1?(1-ease(q))*-240:0)-(on&&s<1.1?Math.sin(clamp((s-k*.035)/.42)*Math.PI)*(16+k*7):0)}});
     if(on)rise(c,Math.min((t-.9)/.4,(s-.35)/.35),()=>write(c,String(n),x,BASE-n*unit-46,44,ink(),{align:'center',weight:500}));
     rise(c,(t-.3)/.4,()=>write(c,DAY[i].slice(0,3),x,1470,34,on?ink():soft(),{align:'center',weight:on?500:400}))})},
-  hit:(x,y)=>y>700&&y<1510&&x>60&&x<1020?{day:clamp(Math.floor((x-80)/COL),0,6)}:null,
+  hit(x,y){const d=clamp(Math.floor((x-80)/COL),0,6);return x>60&&x<1020&&y<1510&&y>BASE-data.days[d]*Math.min(60,480/data.days[busy])-90?{day:d}:null},
   tap(h){day=h?h.day:(day+1)%7;dayAt=clock;ripple(columnX(day),BASE-data.days[day]/data.days[busy]*400,.6);announce()}},
  {label:()=>opened?`${data.nickname}${data.top?`, top ${data.top}% pelanggan`:''} ${data.record.business}`:'Julukanku masih rahasia',
   enter(){opened=false;openAt=-9;spin=spinV=0},
@@ -247,21 +247,22 @@ function resize(){const W=canvas.clientWidth,H=canvas.clientHeight;if(!W||!H)ret
 function announce(){canvas.setAttribute('aria-label',slides[state.slide].label());ui.hint.textContent=state.slide===2&&opened?'Geser koinnya untuk memutar':HINTS[state.slide]}
 function go(to){to=clamp(to,first,3);if(to===state.slide)return;previous=state.slide;state.slide=to;entered=clock;held=null;grab=null;slides[to].enter();controls();wake()}
 function controls(){ui.root.dataset.mode=state.mode;ui.light.setAttribute('aria-pressed',!dark());ui.dark.setAttribute('aria-pressed',dark());ui.root.classList.toggle('one-slide',first===3);
- [...ui.bars.children].forEach((b,i)=>{b.classList.toggle('on',i<=state.slide);b.setAttribute('aria-current',i===state.slide)});ui.prev.disabled=state.slide===first;ui.next.disabled=state.slide===3;announce()}
+ [...ui.bars.children].forEach((b,i)=>{b.classList.toggle('on',i<=state.slide);b.setAttribute('aria-current',i===state.slide)});announce()}
 
-/* Touch: things on the slide react first; a tap on empty space turns the page. */
+/* Touch: a tap at the left or right edge turns the page, also on top of a coin or the card. Elsewhere things on the slide react first, and a tap on empty space turns the page.
+   The days are the exception: they reach the edges and each one can be tapped. */
+const EDGE=220;
 let grab=null;const at=e=>{const r=canvas.getBoundingClientRect();const s=view.k*r.width/view.w;return [(e.clientX-r.left)/s-view.ox,(e.clientY-r.top)/s-view.oy]};
 canvas.addEventListener('pointerdown',e=>{if(!art)return;const [x,y]=at(e);touch.x=x;touch.y=y;touch.on=true;canvas.setPointerCapture(e.pointerId);const target=slides[state.slide].hit(x,y);grab={x,y,target,moved:false,last:x,time:performance.now()};if(state.slide===0&&target&&!still.matches)held=target;wake()});
 canvas.addEventListener('pointermove',e=>{if(!art)return;const [x,y]=at(e);touch.x=x;touch.y=y;touch.on=e.pointerType==='mouse'||Boolean(grab);if(grab){if(Math.hypot(x-grab.x,y-grab.y)>24)grab.moved=true;
   if(state.slide===2&&opened&&grab.target&&grab.moved){const now=performance.now(),d=(x-grab.last)*.009;spin+=d;spinV=clamp(d/Math.max(.008,(now-grab.time)/1000),-18,18);grab.time=now}grab.last=x;
   if(state.slide===1&&grab.moved){const h=slides[1].hit(x,y);if(h&&h.day!==day)slides[1].tap(h)}}
  canvas.style.cursor=grab?'grabbing':slides[state.slide].hit(x,y)?'grab':'pointer';wake()});
-function release(e){if(!grab)return;const g=grab;grab=null;held=null;if(e.pointerType!=='mouse')touch.on=false;if(e.type==='pointerup'&&!g.moved){if(g.target)slides[state.slide].tap(g.target);else go(state.slide+(g.x<360?-1:1))}else if(e.type==='pointerup'&&!g.target&&Math.abs(g.last-g.x)>140)go(state.slide+(g.last<g.x?1:-1));wake()}
+function release(e){if(!grab)return;const g=grab;grab=null;held=null;if(e.pointerType!=='mouse')touch.on=false;if(e.type==='pointerup'&&!g.moved){const side=g.x<EDGE?-1:g.x>1080-EDGE?1:0,to=state.slide+side;if(side&&to>=first&&to<=3&&!(g.target&&state.slide===1))go(to);else if(g.target)slides[state.slide].tap(g.target);else go(state.slide+(g.x<360?-1:1))}else if(e.type==='pointerup'&&!g.target&&Math.abs(g.last-g.x)>140)go(state.slide+(g.last<g.x?1:-1));wake()}
 canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);canvas.addEventListener('pointerleave',()=>{if(!grab){touch.on=false;wake()}});
 canvas.addEventListener('keydown',e=>{if(art&&(e.key==='Enter'||e.key===' ')){e.preventDefault();slides[state.slide].tap(state.slide===0?coins[Math.floor(clock*10)%coins.length]:null);wake()}});
 ui.root.addEventListener('keydown',e=>{if(!isOpen)return;if(e.key==='ArrowRight')go(state.slide+1);if(e.key==='ArrowLeft')go(state.slide-1)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});new ResizeObserver(resize).observe(canvas);
-ui.prev.onclick=()=>go(state.slide-1);ui.next.onclick=()=>go(state.slide+1);
 slides.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Slide '+(i+1));b.onclick=()=>go(i);ui.bars.append(b)});
 for(const mode of ['light','dark'])ui[mode].onclick=()=>{if(!art)return;state.mode=mode;backdrops=[];controls();wake()};
 /** The shared picture: 1080 x 1920, everything finished, no touch effects. */
