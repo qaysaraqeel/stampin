@@ -7,7 +7,7 @@
 **Kartu loyalitas digital untuk bisnis F&B.**<br>
 Kunjungan sederhana, hubungan yang bermakna.
 
-**[Buka demo](https://stampin-swart.vercel.app)** · [Fitur](#fitur) · [Pratinjau](#pratinjau) · [Arsitektur](#arsitektur) · [Menjalankan proyek](#menjalankan-proyek)
+**[Buka demo](https://stampin-swart.vercel.app)** · [Fitur](#fitur-utama) · [Teknologi](#teknologi) · [Memulai](#memulai) · [Contoh penggunaan](#contoh-penggunaan) · [Akun demo](#akun-demo)
 
 ![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)
@@ -18,24 +18,26 @@ Kunjungan sederhana, hubungan yang bermakna.
 
 </div>
 
-<a href="https://stampin-swart.vercel.app"><img src="docs/stampin/landing.jpg" alt="Landing page Stampin dengan kartu loyalitas 3D"></a>
-
-## Tentang Stampin
+<a href="https://stampin-swart.vercel.app"><img src="docs/stampin/beranda.jpg" alt="Landing page Stampin dengan kartu loyalitas 3D berwarna ungu"></a>
 
 Kartu stamp kertas mudah hilang, dan pemilik usaha tidak tahu siapa pelanggan yang kembali. Stampin memindahkan kartu itu ke ponsel pelanggan tanpa perlu mengunduh aplikasi. Pemilik usaha mendapat data kunjungan, reward, dan pelanggan yang mulai jarang datang.
 
 Proyek ini masih berupa demo MVP.
 
-## Fitur
+## Fitur utama
 
 | Pengguna | Yang bisa dilakukan |
 | --- | --- |
-| **Pelanggan** | Membuka kartu dari link pribadi, melihat progres stamp, level, dan reward, menampilkan QR ke kasir, serta memilih satu dari sembilan wajah sebagai avatar. |
+| **Pelanggan** | Membuka kartu dari link pribadi, melihat progres stamp, level, dan reward, menampilkan QR ke kasir, memilih satu dari sembilan wajah sebagai avatar, serta membagikan cerita kunjungannya. |
 | **Pemilik dan kasir** | Memindai kartu dengan kamera, memberi stamp, menukar reward, mengelola member, dan mengatur desain kartu. |
 | **Pemilik** | Membaca analitik kunjungan, memilih segmen pelanggan, menyiapkan campaign dengan draf dari AI, serta menerima laporan harian di Telegram. |
 | **Super Admin** | Memantau semua bisnis, melihat pembayaran, menangguhkan bisnis, serta membuka atau menutup pendaftaran. |
 
 Kartu di ponsel pelanggan ikut berubah beberapa detik setelah kasir memberi stamp. Saat kartu penuh, pelanggan mendapat reward dan naik level.
+
+### Cerita kunjungan
+
+Pelanggan bisa membuka empat slide layar penuh berisi jumlah kunjungan, hari andalan, julukan, dan kartunya. Tiap slide bisa disimpan atau dibagikan sebagai gambar, dalam mode terang atau gelap. Gambar itu tidak memuat nama, nomor HP, Card ID, atau link pribadi.
 
 ### Bot Telegram dan AI
 
@@ -44,11 +46,9 @@ Kartu di ponsel pelanggan ikut berubah beberapa detik setelah kasir memberi stam
 - **Pertanyaan bebas.** AI hanya memilih topik yang cocok, lalu angkanya diambil dari database. Data pelanggan di database tidak dikirim ke AI.
 - **Izin dan kredit.** Fitur AI hanya aktif jika pemilik mengizinkannya, dan pemakaiannya dibatasi kredit bulanan tiap bisnis.
 
-## Pratinjau
+### Pratinjau
 
-### Dashboard bisnis
-
-![Ringkasan aktivitas loyalitas bisnis](docs/stampin/overview.jpg)
+![Ringkasan aktivitas loyalitas di dashboard bisnis](docs/stampin/overview.jpg)
 
 | Desain kartu | Analitik |
 | :---: | :---: |
@@ -56,32 +56,28 @@ Kartu di ponsel pelanggan ikut berubah beberapa detik setelah kasir memberi stam
 | **Campaign** | **Super Admin** |
 | ![Rekomendasi campaign dan segmen pelanggan](docs/stampin/campaigns.jpg) | ![Ringkasan semua bisnis](docs/stampin/admin.jpg) |
 | **Masuk** | **Daftar bisnis** |
-| ![Halaman masuk](docs/stampin/masuk.jpg) | ![Halaman pendaftaran bisnis](docs/stampin/daftar.jpg) |
+| ![Halaman masuk](docs/stampin/halaman-masuk.jpg) | ![Halaman pendaftaran bisnis](docs/stampin/halaman-daftar.jpg) |
 
-### Kartu pelanggan
-
-<p align="center"><img src="docs/stampin/kartu-pelanggan.jpg" alt="Kartu loyalitas di ponsel pelanggan" width="300"></p>
+| Kartu pelanggan | Jumlah kunjungan | Julukan |
+| :---: | :---: | :---: |
+| ![Kartu loyalitas di ponsel pelanggan](docs/stampin/kartu-member.jpg) | ![Slide cerita berisi jumlah kunjungan](docs/stampin/cerita-kunjungan.jpg) | ![Slide cerita berisi julukan pelanggan](docs/stampin/cerita-julukan.jpg) |
 
 Semua nama, nomor, dan angka pada gambar adalah data contoh.
 
-## Mencoba demo
+## Teknologi
 
-Buka **[stampin-swart.vercel.app](https://stampin-swart.vercel.app)**. Dashboard dan kartu pelanggan bisa dicoba langsung di bagian Demo tanpa membuat akun.
-
-Jangan masukkan data pelanggan asli. Kode OTP masih simulasi dan tampil di layar.
-
-### Batasan demo
-
-| Berjalan sungguhan | Masih simulasi |
+| Bagian | Yang dipakai |
 | --- | --- |
-| Login, pendaftaran, dan pemisahan data antarbisnis | Pembayaran paket |
-| Member, stamp, reward, level, dan riwayat | Kode OTP |
-| Scan QR dengan kamera | Pesan dan campaign WhatsApp |
-| Analitik dan ekspor CSV | Lupa dan ganti password |
-| Laporan dan tanya jawab di Telegram | Pembelian kredit AI |
-| Draf pesan campaign dari AI | |
+| Tampilan | React 19, TypeScript, React Router 8, Vite 8 |
+| Landing page dan kartu 3D | HTML, CSS, dan JavaScript tanpa framework |
+| Database dan login | Supabase: PostgreSQL dengan Row Level Security, Auth |
+| Fungsi server | Supabase Edge Functions |
+| AI dan bot | Groq, Telegram Bot API |
+| QR | `qrcode` untuk membuat, `jsQR` untuk memindai |
+| Tes | Vitest dan PGlite |
+| Hosting dan statistik | Vercel, Vercel Web Analytics (hanya di landing page) |
 
-## Arsitektur
+### Arsitektur
 
 ```mermaid
 flowchart LR
@@ -111,27 +107,117 @@ app/
 docs/            panduan pemasangan dan gambar pratinjau
 ```
 
-## Menjalankan proyek
+## Prasyarat sistem
 
-Butuh Node.js 22.22 atau lebih baru dan satu proyek Supabase kosong.
+| Kebutuhan | Keterangan |
+| --- | --- |
+| Node.js | Versi 22.22 atau lebih baru di jalur 22, atau versi 24 dan 26 |
+| npm | Sudah termasuk dalam Node.js |
+| Git | Untuk mengunduh kode |
+| Supabase | Satu proyek kosong |
+| Browser | Versi terbaru. Kamera hanya dibutuhkan untuk memindai QR |
+| Groq dan bot Telegram | Opsional, untuk fitur AI dan laporan harian |
 
-```bash
-cd app
-npm ci
-cp .env.example .env.local
-npm run dev
-```
+Untuk menjalankan tes saja, Supabase tidak dibutuhkan.
 
-Isi `.env.local` dan pasang database lebih dulu dengan [panduan pemasangan](docs/pemasangan.md). Setelah itu, buka <http://localhost:5173>. AI dan Telegram bersifat opsional; langkahnya ada di panduan yang sama.
+## Environment variables
 
-### Tes
+Aplikasi membaca dua nilai dari `app/.env.local`. Salin contohnya dari [`app/.env.example`](app/.env.example).
 
-```bash
-npm test
-```
+| Nama | Wajib | Isi |
+| --- | :---: | --- |
+| `VITE_SUPABASE_URL` | Ya | Alamat proyek Supabase |
+| `VITE_SUPABASE_ANON_KEY` | Ya | Kunci **publishable** atau **anon** |
 
-Tes menjalankan file database yang sama di PostgreSQL lokal (PGlite), jadi tidak membutuhkan Supabase.
+Dua nilai berikut bersifat rahasia. Simpan di Supabase, pada **Edge Functions > Secrets**, bukan di `.env.local`.
 
-## Pembuat
+| Nama | Wajib | Isi |
+| --- | :---: | --- |
+| `GROQ_API_KEY` | Untuk AI | API key dari Groq |
+| `TELEGRAM_BOT_TOKEN` | Untuk Telegram | Token bot dari @BotFather |
+
+> [!WARNING]
+> Jangan memakai kunci **secret** atau **service_role** di `.env.local`. Semua nilai berawalan `VITE_` ikut terkirim ke browser.
+
+## Memulai
+
+1. Unduh kode dan pasang dependency.
+
+   ```bash
+   git clone https://github.com/qaysaraqeel/stampin.git
+   cd stampin/app
+   npm ci
+   ```
+
+2. Pasang database dan buat akun contoh dengan mengikuti [panduan pemasangan](docs/pemasangan.md).
+
+3. Buat file konfigurasi, lalu isi kedua nilai Supabase.
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+4. Jalankan aplikasi, lalu buka <http://localhost:5173>.
+
+   ```bash
+   npm run dev
+   ```
+
+Perintah lain, dijalankan dari folder `app`:
+
+| Perintah | Kegunaan |
+| --- | --- |
+| `npm test` | Menjalankan tes aturan bisnis dan pemisahan data di PostgreSQL lokal |
+| `npm run build` | Memeriksa tipe dan membuat versi produksi |
+| `npm run hp` | Membuka aplikasi dari ponsel di Wi-Fi yang sama, port 5174 |
+
+AI dan Telegram bisa diaktifkan belakangan. Langkahnya ada di panduan yang sama.
+
+## Contoh penggunaan
+
+Alur dari pendaftaran sampai stamp pertama:
+
+1. **Daftar.** Buka [halaman pendaftaran](https://stampin-swart.vercel.app/daftar), isi data bisnis, lalu tekan **Bayar (simulasi)**. Tidak ada uang yang ditagih.
+2. **Atur kartu.** Pilih desain, target stamp, dan reward.
+3. **Tambah member pertama.** Isi nama dan nomor WhatsApp. Stampin menampilkan QR dan link kartunya.
+4. **Buka kartu pelanggan.** Buka link itu, lalu masukkan kode OTP demo.
+5. **Beri stamp.** Pilih **Coba scan** di dashboard, pindai QR kartu atau ketik 12 digit Card ID, lalu tekan **Konfirmasi stamp**. Kartu pelanggan ikut berubah.
+6. **Tukar reward.** Setelah kartu penuh, pindai lagi, pilih **Tukar**, lalu **Tukar reward**.
+
+## Akun demo
+
+Cara tercepat adalah membuka [stampin-swart.vercel.app](https://stampin-swart.vercel.app) dan mencoba bagian **Demo**. Dashboard dan kartu pelanggan di sana tidak membutuhkan akun.
+
+| Peran | Cara masuk |
+| --- | --- |
+| Pemilik bisnis | Buat akun sendiri di [halaman pendaftaran](https://stampin-swart.vercel.app/daftar) |
+| Pelanggan | Buka link kartu dari member yang kamu buat, lalu pakai kode OTP `246810` |
+| Super Admin | Tidak dibagikan, karena akun ini bisa mengubah data semua bisnis |
+
+> [!IMPORTANT]
+> Jangan masukkan data pelanggan asli atau password yang kamu pakai di tempat lain.
+
+### Batasan demo
+
+| Berjalan sungguhan | Masih simulasi |
+| --- | --- |
+| Login, pendaftaran, dan pemisahan data antarbisnis | Pembayaran paket |
+| Member, stamp, reward, level, dan riwayat | Kode OTP |
+| Scan QR dengan kamera | Pesan dan campaign WhatsApp |
+| Analitik dan ekspor CSV | Lupa dan ganti password |
+| Laporan dan tanya jawab di Telegram | Pembelian kredit AI |
+| Draf pesan campaign dari AI | |
+
+## Lisensi dan ucapan terima kasih
+
+Proyek ini belum memakai lisensi open source. Hak cipta kode tetap milik pembuatnya, jadi minta izin sebelum memakai atau menyebarkannya kembali.
 
 Dibuat oleh Qesar ([@qaysaraqeel](https://github.com/qaysaraqeel)).
+
+Stampin dibangun dengan bantuan proyek berikut:
+
+- **Lisensi MIT:** [React](https://react.dev), [React Router](https://reactrouter.com), [Vite](https://vite.dev), [Vitest](https://vitest.dev), [supabase-js](https://github.com/supabase/supabase-js), dan [node-qrcode](https://github.com/soldair/node-qrcode).
+- **Lisensi Apache 2.0:** [TypeScript](https://www.typescriptlang.org), [jsQR](https://github.com/cozmo/jsQR), dan [PGlite](https://pglite.dev).
+- **Layanan:** [Supabase](https://supabase.com), [Vercel](https://vercel.com), [Groq](https://groq.com), dan [Telegram](https://telegram.org).
+
+Logo dan merek lain adalah milik pemiliknya masing-masing.
