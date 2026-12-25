@@ -1,5 +1,5 @@
 /* The visit story: up to four pictures (1080 x 1920) a customer can play with and share.
-   Used by customer.html and by the landing demo. Everything is drawn on one canvas, so the shared picture is what they see.
+   Used by customer.html and by the landing demo. It fills the screen; everything is drawn on one canvas, so the shared picture is what they see.
    shortcut: the card side is drawn here again, next to the 3D card in customer.html; keep both alike when the card design changes. */
 function StampinStory(ui){
 const palettes={berry:['#632552','#a44b77','#ee9474'],forest:['#18392e','#4e8060','#b2c592'],aurora:['#263c9c','#985ca4','#eeab66'],ocean:['#243e9b','#2787bb','#7ad8da'],amber:['#834328','#be7540','#f2c27c'],graphite:['#25272d','#585d68','#a9aab0']};
@@ -9,7 +9,7 @@ const state={slide:3,mode:'light',theme:'aurora'};
 let data=null,first=3,busy=0,isOpen=false;
 /** Turns the visit counts (day x part of day) into the texts of the slides. */
 function facts(visits){const days=visits.map(row=>row.reduce((a,b)=>a+b,0)),parts=PART.map((_,h)=>visits.reduce((a,row)=>a+row[h],0)),total=days.reduce((a,b)=>a+b,0),best=days.indexOf(Math.max(...days)),part=parts.indexOf(Math.max(...parts));
- const nickname=days[best]*3>=total&&days[best]>1?'Si Paling '+DAY[best]:parts[part]*2>=total?['Anak Pagi','Anak Makan Siang','Anak Sore','Anak Malam'][part]:'Langganan Setia';
+ const nickname=total<3?'Wajah Baru':days[best]*3>=total&&days[best]>1?'Si Paling '+DAY[best]:parts[part]*2>=total?['Anak Pagi','Anak Makan Siang','Anak Sore','Anak Malam'][part]:'Langganan Setia';
  return {total,days,busy:best,nickname,dayPart:PART[visits[best].indexOf(Math.max(...visits[best]))]}}
 const canvas=ui.canvas,FONT='Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',TAU=Math.PI*2;
 const still=matchMedia('(prefers-reduced-motion: reduce)');
@@ -29,20 +29,29 @@ const FIELD=[
  (x,y)=>1.15-Math.abs(Math.hypot(x-540,y-640)-300)/150,
  (x,y)=>.95-Math.abs(y-960+(x-540)*.35)/520,
 ];
-const DOTS=[];for(let row=0,step=30;row*step*.87<1530;row++)for(let x=(row%2)*step/2;x<1100;x+=step){const y=row*step*.87;DOTS.push({x,y,b:Math.floor(clamp(x/1080*.7+y/1920*.3)*23.9),m:clamp((1500-y)/160),f:FIELD.map(f=>clamp(f(x,y)))})}
-const BUCKETS=Array.from({length:24},(_,b)=>DOTS.filter(d=>d.b===b));
+const DOTS=[];for(let row=-7,step=30;row*step*.87<1530;row++)for(let x=-1020+(row&1)*step/2;x<2100;x+=step){const y=row*step*.87;DOTS.push({x,y,b:Math.floor(clamp(x/1080*.7+y/1920*.3)*23.9),m:clamp((1500-y)/160),f:FIELD.map(f=>clamp(f(x,y)))})}
+let BUCKETS=[],backdrops=[];
+/** Where the 1080 x 1920 slide sits on the canvas: `k` pixels per unit, moved by ox, oy. The background always fills the whole canvas. */
+let view={w:1080,h:1920,k:1,ox:0,oy:0};
+const place=(c,v)=>c.setTransform(v.k,0,0,v.k,v.ox*v.k,v.oy*v.k);
 const touch={x:540,y:900,on:false,power:0},ripples=[];
-function ripple(x,y,power=1){if(still.matches)return;ripples.push({x,y,power,at:clock});if(ripples.length>7)ripples.shift()}
-function drawDots(c,live){
- const p=live?ease((clock-entered)/.8):1,from=previous??state.slide,to=state.slide;
- const waves=live?ripples.map(w=>{const age=clock-w.at;return {...w,r:age*1050,k:w.power*Math.exp(-age*2.6)}}).filter(w=>w.k>.03):[];
- const near=live?touch.power*(state.slide===1?.3:1):0;
- BUCKETS.forEach((list,b)=>{c.fillStyle=colors[b];c.beginPath();
-  for(const d of list){let s=mixn(d.f[from],d.f[to],p),x=d.x,y=d.y;
-   if(near>.01){const dx=x-touch.x,dy=y-touch.y,q=dx*dx+dy*dy;if(q<260000){const g=near*Math.exp(-q/44000);s+=g*.75;const l=Math.sqrt(q)||1;x+=dx/l*g*16;y+=dy/l*g*16}}
-   for(const w of waves){const dx=x-w.x,dy=y-w.y,l=Math.sqrt(dx*dx+dy*dy)||1,e=(l-w.r)/85;if(e>-2.4&&e<2.4){const g=w.k*Math.exp(-e*e);s+=g*.7;x+=dx/l*g*14;y+=dy/l*g*14}}
-   s*=d.m;if(s<.06)continue;const r=Math.min(1.08,s)*13.5;c.moveTo(x+r,y);c.arc(x,y,r,0,TAU)}
-  c.fill()})}
+function ripple(x,y,power=1){if(still.matches||ripples.length&&clock-ripples.at(-1).at<.14)return;ripples.push({x,y,power,at:clock});if(ripples.length>3)ripples.shift()}
+/** Paper, dots and business name of one slide, drawn once and reused for every frame. */
+function backdrop(slide,v){const e=layer(v.w,v.h),c=e.getContext('2d'),g=c.createLinearGradient(0,0,v.w,v.h);
+ (dark()?['#1b1c20','#131417','#0f1012']:['#fbfaf6','#f1f0ea','#e6e5df']).forEach((s,i)=>g.addColorStop(i/2,s));c.fillStyle=g;c.fillRect(0,0,v.w,v.h);place(c,v);
+ BUCKETS.forEach((list,b)=>{c.fillStyle=colors[b];c.beginPath();for(const d of list){const s=d.f[slide]*d.m;if(s<.06)continue;const r=s*13.5;c.moveTo(d.x+r,d.y);c.arc(d.x,d.y,r,0,TAU)}c.fill()});
+ footer(c);return e}
+/** Dots near the finger or under a ripple grow; all others stay as they are in the backdrop. */
+function glowDots(c){
+ const near=touch.power*(state.slide===1?.3:1),waves=ripples.map(w=>{const age=clock-w.at;return {x:w.x,y:w.y,r:age*1050,k:w.power*Math.exp(-age*2.6)}}).filter(w=>w.k>.08);
+ if(near<.05&&!waves.length)return;
+ BUCKETS.forEach((list,b)=>{let any=false;
+  for(const d of list){let g=0;
+   if(near>=.05){const dx=d.x-touch.x,dy=d.y-touch.y,q=dx*dx+dy*dy;if(q<110000)g+=near*.75*Math.exp(-q/44000)}
+   for(const w of waves){const dx=d.x-w.x,dy=d.y-w.y,e=(Math.sqrt(dx*dx+dy*dy)-w.r)/85;if(e>-1.7&&e<1.7)g+=w.k*.7*Math.exp(-e*e)}
+   if(g<.07)continue;const s=(d.f[state.slide]+g)*d.m;if(s<.06)continue;if(!any){any=true;c.fillStyle=colors[b];c.beginPath()}
+   const r=Math.min(1.08,s)*13.5;c.moveTo(d.x+r,d.y);c.arc(d.x,d.y,r,0,TAU)}
+  if(any)c.fill()})}
 
 /* The stamp from the loyalty card, drawn once per size. */
 function coin(face,d,gold,label,size=.62){const e=layer(d+20,d+26),c=e.getContext('2d'),o=10,g=cs=>{const l=c.createLinearGradient(o,o,o+d,o+d);cs.forEach((s,i)=>l.addColorStop(i/(cs.length-1),s));return l},disc=(r,f,s,y=0)=>{c.beginPath();c.arc(o+d/2,o+d/2+y,r,0,7);c.fillStyle=f;c.fill();if(s){c.strokeStyle=s;c.lineWidth=Math.max(1.5,d/160);c.stroke()}};
@@ -52,16 +61,21 @@ function coin(face,d,gold,label,size=.62){const e=layer(d+20,d+26),c=e.getContex
 const hex=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(mixn(parseInt(a.slice(i,i+2),16),parseInt(b.slice(i,i+2),16),t)).toString(16).padStart(2,'0')).join('');
 function tint(face,color){const e=layer(200,200),c=e.getContext('2d');c.drawImage(face,0,0,200,200);c.globalCompositeOperation='source-in';c.fillStyle=color;c.fillRect(0,0,200,200);return e}
 /** The stamp stack of the dashboard chart. One visit is `unit` high and built from thin coins; `shift(k)` moves group k, null hides it. */
+const sprites=new Map();
 function stack(c,x,base,visits,w,unit,[c1,c2],mark,shift){
  // Groups of three thin coins; with many visits a coin stands for more than one, the height stays true.
- const rx=w/2,ry=w*.25,groups=visits&&Math.max(1,Math.round(visits*unit/60)),step=visits*unit/groups,h=step/3,rows=groups*3,shade=c.createLinearGradient(x-rx,0,x+rx,0);[[0,'#0000004d'],[.26,'#ffffff4d'],[.56,'#ffffff00'],[1,'#00000059']].forEach(s=>shade.addColorStop(...s));
+ const ry=w*.25,groups=visits&&Math.max(1,Math.round(visits*unit/60)),step=visits*unit/groups;
+ for(let k=0;k<groups;k++){const move=shift(k);if(!move)continue;const key=[c1,visits,k].join();
+  if(!sprites.has(key))sprites.set(key,coins3(k,groups,step,w,c1,c2,k===groups-1?mark:null));
+  const a=c.globalAlpha;c.globalAlpha=a*move.alpha;c.drawImage(sprites.get(key),x-w/2-4,base-(k+1)*step-ry-4+move.y);c.globalAlpha=a}}
+function coins3(k,groups,step,w,c1,c2,mark){
+ const rx=w/2,ry=w*.25,x=rx+4,base=step+ry+4,h=step/3,rows=groups*3,e=layer(Math.ceil(w+8),Math.ceil(step+ry*2+8)),c=e.getContext('2d'),shade=c.createLinearGradient(x-rx,0,x+rx,0);[[0,'#0000004d'],[.26,'#ffffff4d'],[.56,'#ffffff00'],[1,'#00000059']].forEach(s=>shade.addColorStop(...s));
  const arc=(y,color)=>{c.strokeStyle=color;c.lineWidth=2;c.beginPath();c.ellipse(x,y,rx-1,ry,0,0,Math.PI);c.stroke()};
- for(let k=0;k<groups;k++){const move=shift(k);if(!move)continue;const a=c.globalAlpha;c.globalAlpha=a*move.alpha;
-  for(let i=0;i<3;i++){const row=k*3+i,y=base-row*h+move.y;
-   c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI);c.lineTo(x-rx,y-h);c.ellipse(x,y-h,rx,ry,0,Math.PI,0,true);c.closePath();c.fillStyle=hex(c2,c1,(row+1)/rows);c.fill();c.fillStyle=shade;c.fill();arc(y-1,'#00000055');arc(y-h+1.5,'#ffffff66')}
-  const y=base-(k+1)*step+move.y,top=hex(c2,c1,(k+1)/groups),g=c.createLinearGradient(x-rx*.6,y-ry,x+rx*.6,y+ry);g.addColorStop(0,hex(top,'#ffffff',.42));g.addColorStop(.55,top);g.addColorStop(1,hex(top,c2,.28));
-  c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.fillStyle=g;c.fill();c.strokeStyle='#ffffff99';c.lineWidth=2;c.stroke();c.beginPath();c.ellipse(x,y,rx*.84,ry*.84,0,0,TAU);c.strokeStyle='#0000002b';c.stroke();
-  if(k===groups-1){const s=w*(data.plainIcon?.46:.6);c.drawImage(mark,x-s/2,y-s*.25,s,s*.5)}c.globalAlpha=a}}
+ for(let i=0;i<3;i++){const y=base-i*h;
+  c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI);c.lineTo(x-rx,y-h);c.ellipse(x,y-h,rx,ry,0,Math.PI,0,true);c.closePath();c.fillStyle=hex(c2,c1,(k*3+i+1)/rows);c.fill();c.fillStyle=shade;c.fill();arc(y-1,'#00000055');arc(y-h+1.5,'#ffffff66')}
+ const y=base-step,top=hex(c2,c1,(k+1)/groups),g=c.createLinearGradient(x-rx*.6,y-ry,x+rx*.6,y+ry);g.addColorStop(0,hex(top,'#ffffff',.42));g.addColorStop(.55,top);g.addColorStop(1,hex(top,c2,.28));
+ c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.fillStyle=g;c.fill();c.strokeStyle='#ffffff99';c.lineWidth=2;c.stroke();c.beginPath();c.ellipse(x,y,rx*.84,ry*.84,0,0,TAU);c.strokeStyle='#0000002b';c.stroke();
+ if(mark){const s=w*(data.plainIcon?.46:.6);c.drawImage(mark,x-s/2,y-s*.25,s,s*.5)}return e}
 const stampAt=(c,art,x,y,d,turn=0)=>{const k=d/(art.width-20);c.save();c.translate(x,y);if(turn)c.rotate(turn);c.drawImage(art,-art.width*k/2,-(d/2+10*k),art.width*k,art.height*k);c.restore()};
 
 /** One side of the loyalty card, 880 x 541 in the middle of a 1080 x 760 layer. The card number and the customer's name are never drawn. */
@@ -92,7 +106,7 @@ function cardSide(rec,backSide,mark,icon){
   for(const [x,y,r,col] of [[W*.79,top+(H-top)*.37,W*.52,theme[3]],[W*.08,top+(H-top)*.08,W*.57,theme[4]],[W*.99,H,W*.45,theme[5]]]){c.fillStyle=rad(x,y,r,col);c.fillRect(outer,top,W,H-top)}
   if(backSide){c.fillStyle=linear(0,top,W,H,['#17162375','#181824a1']);c.fillRect(outer,top,W,H-top)}
   if(rec.finish==='pearl'||rec.finish==='prism'||rec.finish==='chrome'){c.fillStyle=linear(0,top,W,H,['#ffffff00',rec.finish==='prism'?'#a9d8f866':'#f5f2e877','#ffffff00']);c.fillRect(outer,top,W,H-top)}
-  let seed=backSide?321:191;for(let i=0;i<18000;i++){seed=(seed*1664525+1013904223)>>>0;const x=outer+seed%(W-outer*2);seed=(seed*1664525+1013904223)>>>0;const y=top+seed%(Math.floor(H-top-outer));c.fillStyle=i%2?'#ffffff12':'#0000000b';c.fillRect(x,y,1.5,1.5)}
+  for(const odd of [0,1]){c.fillStyle=odd?'#ffffff12':'#0000000b';let seed=backSide?321:191;for(let i=0;i<18000;i++){seed=(seed*1664525+1013904223)>>>0;const x=outer+seed%(W-outer*2);seed=(seed*1664525+1013904223)>>>0;const y=top+seed%(Math.floor(H-top-outer));if(i%2===odd)c.fillRect(x,y,1.5,1.5)}}
   if(!backSide){c.strokeStyle='#fff3';c.lineWidth=2;for(let i=0;i<22;i++){c.beginPath();c.ellipse(W*1.17,H*.99,65+i*33,38+i*21,-.35,0,Math.PI*2);c.stroke()}}
   c.restore();rr(outer,top,W-outer*2,H-top-outer,44,null,'#ffffff39');return top;
  }
@@ -131,13 +145,12 @@ function cardSide(rec,backSide,mark,icon){
  c.drawImage(mark,W-134,H-130,92,92);
  }
  return layerOut}
-let art=null,paper=null,colors=[],token=0;
+let art=null,colors=[],token=0;
 async function prepare(){const mine=++token,{record}=data,[face,stamp]=await Promise.all([loadArt(data.face),loadArt(data.icon)]),size=data.plainIcon?.47:.62;
  if(mine!==token)return false;
  const next={front:cardSide(record,false,tint(face,'#000000cc'),stamp),back:cardSide(record,true,null,stamp)};
  if(first===0)Object.assign(next,{coin:coin(stamp,180,false,null,size),white:tint(stamp,'#ffffff'),brown:tint(stamp,'#3d280a'),big:coin(face,620,true),secret:coin(face,620,true,[['?',.5,.67]]),rank:data.top?coin(face,620,true,[['Top',.12,.38],[data.top+'%',.32,.65]]):coin(face,620,true,[[String(data.total),.34,.58],['kunjungan',.1,.72]])});
- art=next;colors=Array.from({length:24},(_,b)=>mix(palettes[state.theme],b/24));return true}
-function makePaper(){paper=layer();const c=paper.getContext('2d'),g=c.createLinearGradient(0,0,1080,1920);(dark()?['#1b1c20','#131417','#0f1012']:['#fbfaf6','#f1f0ea','#e6e5df']).forEach((s,i)=>g.addColorStop(i/2,s));c.fillStyle=g;c.fillRect(0,0,1080,1920)}
+ art=next;sprites.clear();colors=Array.from({length:24},(_,b)=>mix(palettes[state.theme],b/24));return true}
 // Business name and address on every slide, inside the area Instagram and WhatsApp leave free.
 function footer(c){c.fillStyle=dark()?'#ffffff26':'#0000001c';c.fillRect(80,1530,920,2);write(c,data.record.business,80,1598,42,ink(),{weight:500,max:680});write(c,data.address||'',80,1646,28,soft(),{max:680});write(c,'stampin',1000,1598,32,soft(),{align:'right'})}
 
@@ -209,10 +222,12 @@ const slides=[
   tap(){cardSwap=1-cardSwap;swapAt=still.matches?clock-9:clock;ripple(540,950,1)}},
 ];
 
-let clock=0,entered=0,previous=null,last=0,raf=0,quiet=0;const live=canvas.getContext('2d');
-function render(c,isLive){c.drawImage(paper,0,0);drawDots(c,isLive);const t=clock-entered;
+let clock=0,entered=0,previous=null,last=0,raf=0,quiet=0;const live=canvas.getContext('2d',{alpha:false});
+function render(c,v,isLive){const t=clock-entered,back=i=>isLive?backdrops[i]??=backdrop(i,v):backdrop(i,v);
+ c.setTransform(1,0,0,1,0,0);
+ if(isLive&&previous!==null&&t<.35){c.drawImage(back(previous),0,0);c.globalAlpha=t/.35}c.drawImage(back(state.slide),0,0);c.globalAlpha=1;place(c,v);if(isLive)glowDots(c);
  if(isLive&&previous!==null&&t<.22){c.globalAlpha=1-t/.22;slides[previous].draw(c,99);c.globalAlpha=1}
- slides[state.slide].draw(c,t);footer(c)}
+ slides[state.slide].draw(c,t)}
 function frame(now){raf=0;const dt=Math.min(.033,(now-last)/1000||.016);last=now;clock+=dt;let busyNow=clock-entered<2.4;
  const want=touch.on&&!still.matches?1:0;touch.power+=(want-touch.power)*Math.min(1,dt*9);if(Math.abs(want-touch.power)>.01)busyNow=true;else touch.power=want;
  while(ripples.length&&clock-ripples[0].at>1.5)ripples.shift();if(ripples.length)busyNow=true;
@@ -221,40 +236,44 @@ function frame(now){raf=0;const dt=Math.min(.033,(now-last)/1000||.016);last=now
  if(state.slide===2){if(!opened&&!still.matches)busyNow=true;if(opened&&clock-openAt<1.7)busyNow=true;
   if(opened&&!grab?.moved&&(spinV||spin)){spin+=spinV*dt;spinV*=1-dt*1.5;if(Math.abs(spinV)<3){const goal=Math.round(spin/TAU)*TAU;spinV=0;spin+=(goal-spin)*Math.min(1,dt*6);if(Math.abs(goal-spin)<.004)spin=0}busyNow=true}}
  if(state.slide===3){const gx=touch.on&&!still.matches?clamp((touch.x-540)/480,-1,1):0,gy=touch.on&&!still.matches?clamp((touch.y-950)/560,-1,1):0;tiltX+=(gx-tiltX)*Math.min(1,dt*8);tiltY+=(gy-tiltY)*Math.min(1,dt*8);if(Math.abs(gx-tiltX)+Math.abs(gy-tiltY)>.004||clock-swapAt<.8)busyNow=true}
- live.setTransform(canvas.width/1080,0,0,canvas.height/1920,0,0);render(live,true);
+ render(live,view,true);
  quiet=busyNow?0:quiet+1;if(isOpen&&quiet<4&&!document.hidden)raf=requestAnimationFrame(frame)}
 function wake(){quiet=0;if(isOpen&&!raf&&art){last=performance.now();raf=requestAnimationFrame(frame)}}
-function resize(){const w=Math.min(1080,Math.round(canvas.clientWidth*devicePixelRatio));if(w&&w!==canvas.width){canvas.width=w;canvas.height=Math.round(w*16/9)}wake()}
+// At most 2.2 million pixels, so phones with very sharp screens stay smooth.
+function resize(){const W=canvas.clientWidth,H=canvas.clientHeight;if(!W||!H)return;
+ const d=Math.min(devicePixelRatio,2,Math.sqrt(2.2e6/(W*H))),w=Math.round(W*d),h=Math.round(H*d);
+ if(w!==canvas.width||h!==canvas.height||!BUCKETS.length){canvas.width=w;canvas.height=h;const k=Math.min(w/1080,h/1920),ox=(w/k-1080)/2;view={w,h,k,ox,oy:Math.min(180,(h/k-1920)*.4-50)};
+  const seen=DOTS.filter(d=>d.x>-ox-20&&d.x<1100+ox);BUCKETS=Array.from({length:24},(_,b)=>seen.filter(d=>d.b===b));backdrops=[]}wake()}
 function announce(){canvas.setAttribute('aria-label',slides[state.slide].label());ui.hint.textContent=state.slide===2&&opened?'Geser koinnya untuk memutar':HINTS[state.slide]}
 function go(to){to=clamp(to,first,3);if(to===state.slide)return;previous=state.slide;state.slide=to;entered=clock;held=null;grab=null;slides[to].enter();controls();wake()}
-function controls(){ui.light.setAttribute('aria-pressed',!dark());ui.dark.setAttribute('aria-pressed',dark());ui.root.classList.toggle('one-slide',first===3);
+function controls(){ui.root.dataset.mode=state.mode;ui.light.setAttribute('aria-pressed',!dark());ui.dark.setAttribute('aria-pressed',dark());ui.root.classList.toggle('one-slide',first===3);
  [...ui.bars.children].forEach((b,i)=>{b.classList.toggle('on',i<=state.slide);b.setAttribute('aria-current',i===state.slide)});ui.prev.disabled=state.slide===first;ui.next.disabled=state.slide===3;announce()}
 
 /* Touch: things on the slide react first; a tap on empty space turns the page. */
-let grab=null;const at=e=>{const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*1080/r.width,(e.clientY-r.top)*1920/r.height]};
+let grab=null;const at=e=>{const r=canvas.getBoundingClientRect();const s=view.k*r.width/view.w;return [(e.clientX-r.left)/s-view.ox,(e.clientY-r.top)/s-view.oy]};
 canvas.addEventListener('pointerdown',e=>{if(!art)return;const [x,y]=at(e);touch.x=x;touch.y=y;touch.on=true;canvas.setPointerCapture(e.pointerId);const target=slides[state.slide].hit(x,y);grab={x,y,target,moved:false,last:x,time:performance.now()};if(state.slide===0&&target&&!still.matches)held=target;wake()});
 canvas.addEventListener('pointermove',e=>{if(!art)return;const [x,y]=at(e);touch.x=x;touch.y=y;touch.on=e.pointerType==='mouse'||Boolean(grab);if(grab){if(Math.hypot(x-grab.x,y-grab.y)>24)grab.moved=true;
   if(state.slide===2&&opened&&grab.target&&grab.moved){const now=performance.now(),d=(x-grab.last)*.009;spin+=d;spinV=clamp(d/Math.max(.008,(now-grab.time)/1000),-18,18);grab.time=now}grab.last=x;
   if(state.slide===1&&grab.moved){const h=slides[1].hit(x,y);if(h&&h.day!==day)slides[1].tap(h)}}
  canvas.style.cursor=grab?'grabbing':slides[state.slide].hit(x,y)?'grab':'pointer';wake()});
-function release(e){if(!grab)return;const g=grab;grab=null;held=null;if(e.pointerType!=='mouse')touch.on=false;if(e.type==='pointerup'&&!g.moved){if(g.target)slides[state.slide].tap(g.target);else go(state.slide+(g.x<360?-1:1))}wake()}
+function release(e){if(!grab)return;const g=grab;grab=null;held=null;if(e.pointerType!=='mouse')touch.on=false;if(e.type==='pointerup'&&!g.moved){if(g.target)slides[state.slide].tap(g.target);else go(state.slide+(g.x<360?-1:1))}else if(e.type==='pointerup'&&!g.target&&Math.abs(g.last-g.x)>140)go(state.slide+(g.last<g.x?1:-1));wake()}
 canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);canvas.addEventListener('pointerleave',()=>{if(!grab){touch.on=false;wake()}});
 canvas.addEventListener('keydown',e=>{if(art&&(e.key==='Enter'||e.key===' ')){e.preventDefault();slides[state.slide].tap(state.slide===0?coins[Math.floor(clock*10)%coins.length]:null);wake()}});
 ui.root.addEventListener('keydown',e=>{if(!isOpen)return;if(e.key==='ArrowRight')go(state.slide+1);if(e.key==='ArrowLeft')go(state.slide-1)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});new ResizeObserver(resize).observe(canvas);
 ui.prev.onclick=()=>go(state.slide-1);ui.next.onclick=()=>go(state.slide+1);
 slides.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Slide '+(i+1));b.onclick=()=>go(i);ui.bars.append(b)});
-for(const mode of ['light','dark'])ui[mode].onclick=()=>{if(!art)return;state.mode=mode;makePaper();controls();wake()};
+for(const mode of ['light','dark'])ui[mode].onclick=()=>{if(!art)return;state.mode=mode;backdrops=[];controls();wake()};
 /** The shared picture: 1080 x 1920, everything finished, no touch effects. */
 function picture(){if(state.slide===0)settle();if(state.slide===2&&!opened){opened=true;openAt=-99;announce()}
- const e=layer(),c=e.getContext('2d'),keep=[clock,tiltX,tiltY,spin];clock=Math.max(clock,entered+9);tiltX=tiltY=spin=0;render(c,false);[clock,tiltX,tiltY,spin]=keep;wake();return e}
+ const e=layer(),c=e.getContext('2d'),keep=[clock,tiltX,tiltY,spin];clock=Math.max(clock,entered+9);tiltX=tiltY=spin=0;render(c,{w:1080,h:1920,k:1,ox:0,oy:0},false);[clock,tiltX,tiltY,spin]=keep;wake();return e}
 return {
  palette:theme=>palettes[theme]||palettes.aurora,
  /** record: the card to show. visits: 7 days x 4 parts of the day, or null for the card alone. plainIcon: the stamp is a line icon, not a face. */
  async open({record,face,icon,plainIcon,address,top,visits,dark:isDark}){
-  const found=visits&&facts(visits);data={record,face,icon,plainIcon,address,top,...found};first=found&&found.total>=3?0:3;busy=found?.busy??0;
+  const found=visits&&facts(visits);data={record,face,icon,plainIcon,address,top,...found};first=found&&found.total>0?0:3;busy=found?.busy??0;
   Object.assign(state,{slide:first,mode:isDark?'dark':'light',theme:palettes[record.theme]?record.theme:'aurora'});art=null;previous=null;ripples.length=0;touch.on=false;touch.power=0;grab=null;
-  makePaper();const ready=await prepare();if(!ready)return false;isOpen=true;slides[first].enter();entered=clock;controls();resize();return true},
- close(){isOpen=false;token++;art=null;cancelAnimationFrame(raf);raf=0;coins=[];held=null;live.setTransform(1,0,0,1,0,0);live.clearRect(0,0,canvas.width,canvas.height);ui.hint.textContent=''},
+  backdrops=[];const ready=await prepare();if(!ready)return false;isOpen=true;slides[first].enter();entered=clock;controls();resize();wake();return true},
+ close(){isOpen=false;token++;art=null;cancelAnimationFrame(raf);raf=0;coins=[];held=null;backdrops=[];sprites.clear();live.setTransform(1,0,0,1,0,0);live.clearRect(0,0,canvas.width,canvas.height);ui.hint.textContent=''},
  blob:()=>new Promise((resolve,reject)=>picture().toBlob(blob=>blob?resolve(blob):reject(new Error('PNG gagal dibuat')),'image/png')),
 }}
