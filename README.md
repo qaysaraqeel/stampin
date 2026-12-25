@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/stampin/logo-ungu.svg" alt="Logo Stampin" width="112">
+<img src="docs/stampin/logo-hitam.svg" alt="Logo Stampin" width="112">
 
 # Stampin
 
