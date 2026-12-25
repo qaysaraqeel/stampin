@@ -10,7 +10,7 @@ export const DEMO_USER = '00000000-0000-4000-8000-000000000001'
 /** A fresh database built from the same files that go to Supabase. */
 export async function openDb() {
   const pg = await PGlite.create()
-  await pg.exec(`create role anon; create role authenticated; revoke all on schema public from public;
+  await pg.exec(`create role anon; create role authenticated; create role service_role; revoke all on schema public from public; grant usage on schema public to service_role;
     create schema auth; create table auth.users (id uuid primary key, email text);
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     insert into auth.users values ('${DEMO_USER}', 'demo@contoh.id'); set request.jwt.claim.sub = '${DEMO_USER}';`)
@@ -21,6 +21,11 @@ export async function openDb() {
   await pg.exec(file('migrations/0004_many_businesses.sql'))
   await pg.exec(file('migrations/0005_signup.sql'))
   await pg.exec(file('migrations/0006_admin.sql'))
+  await pg.exec(file('migrations/0007_faces.sql'))
+  await pg.exec(file('migrations/0008_live_samples.sql'))
+  await pg.exec(file('migrations/0009_ai_credits.sql'))
+  await pg.exec(file('migrations/0010_telegram.sql'))
+  await pg.exec(file('migrations/0011_telegram_answers.sql'))
   await pg.exec('delete from business where sample') // most tests count rows; admin.test.ts brings the samples back
 
   const rows = async <T = any>(sql: string, args: unknown[] = []) => (await pg.query<T>(sql, args)).rows

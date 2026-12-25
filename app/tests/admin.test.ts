@@ -48,7 +48,7 @@ it('hanya Super Admin yang bisa membaca dan bertindak', async () => {
 it('jawaban admin hanya berisi jumlah, tanpa nama atau nomor pelanggan', async () => {
   const data = await load(), text = JSON.stringify(data)
   expect(await mine()).toMatchObject({ name: 'Kopi Dina', owner: 'Dina', email: 'a@contoh.id', plan: 'tumbuh', member_limit: 500, members: 1, stamps: 1, status: 'active', sample: false })
-  expect(data.businesses.find((b: any) => b.id === 1)).toMatchObject({ name: 'Sore Coffee', members: 248 })
+  expect(data.businesses.find((b: any) => b.id === 1)).toMatchObject({ name: 'Cumi Hitam Pak Kris', members: 248 })
   expect(data.payments).toMatchObject([{ business_id: id, amount: 349_000, method: 'qris' }])
   // Checked by the shape of the answer: a customer can have the same name as an owner.
   expect(Object.keys(data.businesses[0]).sort()).toEqual(['category', 'created_at', 'email', 'id', 'last_active', 'member_limit', 'members', 'name', 'owner', 'plan', 'plan_renews', 'sample', 'stamps', 'status'])
@@ -102,7 +102,7 @@ it('hapus permanen perlu nama yang cocok dan hanya mengenai bisnis itu', async (
 })
 
 it('akun demo dilindungi', async () => {
-  for (const action of ['suspend', 'plan', 'delete']) await refuse(() => run(action, { id: 1, name: 'Sore Coffee', plan: 'tumbuh', members: 500 }), /dilindungi/)
+  for (const action of ['suspend', 'plan', 'delete']) await refuse(() => run(action, { id: 1, name: 'Cumi Hitam Pak Kris', plan: 'tumbuh', members: 500 }), /dilindungi/)
   await db.call('reset_demo', { p_operator: OWNER })
   expect((await db.call<any>('load_dashboard')).business).toMatchObject({ status: 'active', sample: false })
 })
@@ -125,4 +125,30 @@ it('bisnis contoh berlabel, tidak memakan tempat, dan bisa disegarkan', async ()
   await db.pg.exec('update private.platform_settings set max_businesses = 3')
   expect((await state()).open).toBe(true)
   expect((await mine()).members).toBe(1)
+})
+
+it('pemilik bisnis contoh bisa masuk, dan tetap bisa setelah disegarkan', async () => {
+  await db.pg.query('insert into private.sample_logins values ($1, 2)', [B])
+  for (let round = 0; round < 2; round++) {
+    await run('samples')
+    const own = await db.as(B, () => db.call<any>('load_dashboard'))
+    expect([own.business.name, own.members.length]).toEqual(['Roti Fajar', 287])
+    expect(own.staff[0].email).toBe((await db.one('select email from auth.users where id = $1', [B])).email)
+  }
+  // Every card, level and reward must follow from the recorded history.
+  const wrong = await db.rows(`select c.id from cards c join business b on b.id = c.business_id and b.sample join members m on m.id = c.member_id
+    where c.earned <> (select count(*) from activities a where a.card_id = c.id and a.type = 'stamp')
+      or (c.completed_at is not null) <> (c.earned = c.goal)
+      or c.redeemed <> exists (select 1 from activities a where a.card_id = c.id and a.type = 'reward')
+      or (c.completed_at is null and c.level_no <> m.level)`)
+  expect(wrong).toEqual([])
+  expect(await db.rows(`select m.id from members m join business b on b.id = m.business_id and b.sample
+    where (select count(*) from cards c where c.member_id = m.id and c.completed_at is null) <> 1`)).toEqual([])
+  expect((await db.one(`select count(*)::int as n from activities a join business b on b.id = a.business_id and b.sample where a.created_at > now() or a.created_at < b.created_at`)).n).toBe(0)
+  expect(await db.rows(`select name from business b where sample and not exists (select 1 from cards c where c.business_id = b.id and c.redeemed)`)).toEqual([])
+  // The normal rules work on this data too.
+  await db.as(B, async () => {
+    const own = await db.call<any>('load_dashboard'), card = own.cards.find((c: any) => !c.completed_at && c.earned < c.goal - 1)
+    expect(await db.call('give_stamp', { p_operator: own.staff[0].id, p_card: card.id, p_repeat: true })).toMatchObject({ added: 1, earned: card.earned + 1 })
+  })
 })

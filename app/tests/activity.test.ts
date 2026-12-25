@@ -9,13 +9,13 @@ const act = (id: number, over: Partial<Activity> = {}) => ({ id, type: 'stamp', 
 const now = Date.parse('2026-12-22T05:00:00Z')
 
 describe('filter Activity', () => {
-  const list = [act(4), act(3, { type: 'void', was: 'stamp', name: 'Bima', card_id: '132400000099' }), act(2, { type: 'reward', operator: 'Admin Sore', created_at: '2026-12-15T17:00:00Z' }), act(1, { type: 'new', created_at: '2026-12-15T16:59:59Z' })]
+  const list = [act(4), act(3, { type: 'void', was: 'stamp', name: 'Bima', card_id: '132400000099' }), act(2, { type: 'reward', operator: 'Admin Kris', created_at: '2026-12-15T17:00:00Z' }), act(1, { type: 'new', created_at: '2026-12-15T16:59:59Z' })]
   const ids = (over: object) => filterActivities(list, { ...noLogFilter, ...over }, now).map(a => a.id)
   it('mencari nama, nomor kartu, dan Activity ID', () => {
     expect([ids({ query: ' bim ' }), ids({ query: '1324 0000 0099' }), ids({ query: 'act-000002' }), ids({ query: 'zz' })]).toEqual([[3], [3], [2], []])
   })
   it('yang dibatalkan tetap ada di jenis asalnya', () => {
-    expect([ids({ type: 'stamp' }), ids({ type: 'reward' }), ids({ operator: 'Admin Sore' })]).toEqual([[4, 3], [2], [2]])
+    expect([ids({ type: 'stamp' }), ids({ type: 'reward' }), ids({ operator: 'Admin Kris' })]).toEqual([[4, 3], [2], [2]])
   })
   it('tanggal mengikuti WIB, kedua ujung ikut dihitung', () => {
     expect([ids({ period: 'today' }), ids({ period: '7' }), ids({ period: '30' })]).toEqual([[4, 3], [4, 3, 2], [4, 3, 2, 1]])

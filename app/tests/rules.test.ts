@@ -141,7 +141,7 @@ describe('kartu penuh, reward, dan level', () => {
     expect(await db.active(id)).toMatchObject({ earned: 0, cycle: 3, level: 'Sahabat', level_no: 3, theme: 'berry' })
     expect((await db.member('Rani')).level).toBe(3)
     expect(await db.last('level')).toMatchObject({ detail: 'Teman → Sahabat' })
-    expect(await db.last('unlock')).toMatchObject({ card_id: card.id, level_up: 'Sahabat', reward: 'Gratis 1 kopi' })
+    expect(await db.last('unlock')).toMatchObject({ card_id: card.id, level_up: 'Sahabat', reward: 'Gratis 1 porsi' })
     await rejects(() => db.stamp(card.id), /sudah penuh/)
   })
   it('level tertinggi berulang tanpa catatan naik level', async () => {
@@ -168,7 +168,7 @@ describe('kartu penuh, reward, dan level', () => {
   it('desain langsung berlaku di kartu aktif, aturan baru menunggu kartu berikutnya, riwayat tetap', async () => {
     const { id } = await db.member('Rani'), old = (await db.history(id))[0]
     await db.save({ business: 'Kopi Baru', finish: 'chrome', theme: 'forest', goal: 5, reward: 'Gratis roti' })
-    expect(await db.active(id)).toMatchObject({ business: 'Kopi Baru', finish: 'chrome', goal: 10, reward: 'Gratis 1 kopi', theme: 'ocean' })
+    expect(await db.active(id)).toMatchObject({ business: 'Kopi Baru', finish: 'chrome', goal: 10, reward: 'Gratis 1 porsi', theme: 'ocean' })
     expect((await db.history(id))[0]).toEqual(old)
     await db.stamp((await db.active(id)).id)
     expect(await db.active(id)).toMatchObject({ goal: 5, reward: 'Gratis roti' })
@@ -235,7 +235,7 @@ describe('koreksi dan pembatalan', () => {
     await rejects(() => undo(s.id, 'x', CASHIER), /Hanya owner/)
     await undo(s.id)
     expect((await db.active(id)).earned).toBe(card.earned)
-    expect(await db.one('select type, was, reason, void_by from activities where id = $1', [s.id])).toEqual({ type: 'void', was: 'stamp', reason: 'Salah scan', void_by: 'Admin Sore' })
+    expect(await db.one('select type, was, reason, void_by from activities where id = $1', [s.id])).toEqual({ type: 'void', was: 'stamp', reason: 'Salah scan', void_by: 'Admin Kris' })
     await rejects(() => undo(s.id), /tidak bisa dibatalkan/)
   })
   it('stamp lama tidak bisa dibatalkan, juga setelah koreksi', async () => {
@@ -306,7 +306,7 @@ describe('halaman pelanggan', () => {
   it('sebelum OTP tidak menampilkan nama, nomor, atau kartu', async () => {
     const { token } = await db.join('Budi', '081299990000')
     const closed = await db.call<any>('portal_open', { p_token: token }, 'anon')
-    expect(closed).toEqual({ business: 'Sore Coffee', verified: false, phone_hint: '•••• 0000' })
+    expect(closed).toEqual({ business: 'Cumi Hitam Pak Kris', verified: false, phone_hint: '•••• 0000' })
     expect(await db.call('portal_verify', { p_token: token, p_code: '000000' }, 'anon')).toBe(false)
     expect(await db.call('portal_verify', { p_token: 'salah', p_code: '246810' }, 'anon')).toBe(false)
     expect(await db.call('portal_verify', { p_token: token, p_code: '246810' }, 'anon')).toBe(true)

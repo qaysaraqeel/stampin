@@ -355,7 +355,7 @@ begin
   if length(coalesce(p->>'bio', '')) > 48 then perform private.fail('Bio maksimal 48 huruf.'); end if;
   if ((p->>'goal')::int = any(goals)) is not true or ((p->>'theme') = any(themes)) is not true
      or ((p->>'finish') = any(array['matte','pearl','prism','chrome'])) is not true
-     or ((p->>'icon') = any(array['coffee','boba','burger','croissant','donut','ice-cream','loyalin','pizza','utensils'])) is not true
+     or ((p->>'icon') = any(array['coffee','boba','burger','croissant','donut','ice-cream','stampin','pizza','utensils'])) is not true
      or ((p->>'method') = any(array['visit','spend'])) is not true or ((p->>'status') = any(array['active','paused'])) is not true
      or ((p->>'spend')::int between 1000 and 100000000) is not true or ((p->>'minimum')::int between 0 and 100000000) is not true
      or ((p->>'expiry')::int between 0 and 365) is not true

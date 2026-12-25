@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useParams } from 'react-router'
+import Loading from '../../components/Loading'
 import { customerMessage, type PortalData } from '../../lib/portal'
 import { supabase } from '../../lib/supabase'
 import './pelanggan.css'
@@ -36,7 +37,7 @@ function usePortal(token: string) {
 }
 
 // shortcut: this device check lives in the browser only, and the demo code is public. A real product must check the device in the database.
-const deviceKey = (token: string) => `loyalin-portal-${token}`
+const deviceKey = (token: string) => `stampin-portal-${token}`
 function knownDevice(token: string) {
   try { return localStorage.getItem(deviceKey(token)) !== null } catch { return false }
 }
@@ -44,11 +45,25 @@ function knownDevice(token: string) {
 function Portal({ token }: { token: string }) {
   const { data, offline, reload } = usePortal(token)
   const [known, setKnown] = useState(() => knownDevice(token))
-  if (data === undefined) return (
-    <Gate title={offline ? 'Kartu belum bisa dimuat' : 'Membuka kartu…'}>{offline && <><p>Periksa koneksi internet, lalu coba lagi.</p><button type="button" onClick={reload}>Coba lagi</button></>}</Gate>
-  )
+  // The picked face shows at once; it is dropped again when saving fails.
+  const [face, setFace] = useState<number | null>(null), [unsaved, setUnsaved] = useState(false)
+  const saving = useRef<Promise<void>>(Promise.resolve())
+  function pick(next: number) {
+    setFace(next)
+    setUnsaved(false)
+    // One after another, so the last choice is also the last one saved.
+    saving.current = saving.current.then(async () => {
+      const result = await supabase.rpc('portal_set_face', { p_token: token, p_face: next })
+      if (result.data === true) return reload()
+      setFace(current => current === next ? null : current)
+      setUnsaved(true)
+    })
+  }
+  if (data === undefined) return offline
+    ? <Gate title="Kartu belum bisa dimuat"><p>Periksa koneksi internet, lalu coba lagi.</p><button type="button" onClick={reload}>Coba lagi</button></Gate>
+    : <div className="pelanggan-loading"><Loading /></div>
   if (data === null) return <Gate title="Kartu tidak ditemukan"><p>Minta link baru ke kasir.</p></Gate>
-  const card = known ? customerMessage(data) : null
+  const card = known ? customerMessage(face ? { ...data, face } : data) : null
   if (!card) return <Verify token={token} data={data} onVerified={() => {
     try { localStorage.setItem(deviceKey(token), '1') } catch { /* private browsing: the code is asked again next time */ }
     setKnown(true)
@@ -56,27 +71,34 @@ function Portal({ token }: { token: string }) {
   }} />
   return (
     <>
-      <CustomerPage message={JSON.stringify(card)} onLevelSeen={() => void supabase.rpc('portal_seen_level', { p_token: token }).then()} />
-      {offline && <p className="pelanggan-offline" role="status">Koneksi terputus. Yang tampil adalah data terakhir.</p>}
+      <CustomerPage message={JSON.stringify(card)} onLevelSeen={() => void supabase.rpc('portal_seen_level', { p_token: token }).then()} onFace={pick} />
+      {(offline || unsaved) && <p className="pelanggan-offline" role="status">{offline ? 'Koneksi terputus. Yang tampil adalah data terakhir.' : 'Wajah belum tersimpan. Pilih lagi untuk mencoba.'}</p>}
     </>
   )
 }
 
-function CustomerPage({ message, onLevelSeen }: { message: string; onLevelSeen: () => void }) {
-  const frame = useRef<HTMLIFrameElement>(null), seen = useRef(onLevelSeen)
-  const [ready, setReady] = useState(false)
-  useEffect(() => { seen.current = onLevelSeen })
+function CustomerPage({ message, onLevelSeen, onFace }: { message: string; onLevelSeen: () => void; onFace: (face: number) => void }) {
+  const frame = useRef<HTMLIFrameElement>(null), seen = useRef(onLevelSeen), picked = useRef(onFace)
+  const [ready, setReady] = useState(false), [shown, setShown] = useState(false)
+  useEffect(() => { seen.current = onLevelSeen; picked.current = onFace })
   useEffect(() => {
     const receive = (event: MessageEvent) => {
       if (event.source !== frame.current?.contentWindow) return
-      if (event.data?.type === 'loyalin-portal-ready') setReady(true)
-      if (event.data?.type === 'loyalin-level-seen') seen.current()
+      if (event.data?.type === 'stampin-portal-ready') setReady(true)
+      if (event.data?.type === 'stampin-portal-shown') setShown(true)
+      if (event.data?.type === 'stampin-level-seen') seen.current()
+      if (event.data?.type === 'stampin-face') picked.current(event.data.face)
     }
     addEventListener('message', receive)
     return () => removeEventListener('message', receive)
   }, [])
   useEffect(() => { if (ready) frame.current!.contentWindow!.postMessage(JSON.parse(message), location.origin) }, [message, ready])
-  return <iframe ref={frame} className="pelanggan-page" src="/customer.html" title="Kartu loyalitas" allow="web-share" />
+  return (
+    <>
+      <iframe ref={frame} className="pelanggan-page" src="/customer.html" title="Kartu loyalitas" allow="web-share" />
+      {!shown && <div className="pelanggan-loading"><Loading /></div>}
+    </>
+  )
 }
 
 function Verify({ token, data, onVerified }: { token: string; data: PortalData; onVerified: () => void }) {
@@ -109,7 +131,7 @@ function Verify({ token, data, onVerified }: { token: string; data: PortalData; 
 function Gate({ title, business, children }: { title: string; business?: string; children?: ReactNode }) {
   return (
     <main className="pelanggan-gate"><div>
-      <img src="/logo.svg" alt="Loyalin" />
+      <img src="/logo.svg" alt="Stampin" />
       {business && <p className="pelanggan-business">{business}</p>}
       <h1>{title}</h1>
       {children}

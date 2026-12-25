@@ -2,6 +2,7 @@ import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import './base.css'
+import Loading from './components/Loading'
 import Masuk from './pages/masuk/Masuk'
 
 // Loaded on demand, so visitors of the other pages do not download the dashboard.
@@ -20,7 +21,7 @@ const Members = lazy(() => import('./pages/members/Members'))
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <Suspense>
+      <Suspense fallback={<Loading />}>
       <Routes>
         <Route path="/masuk" element={<Masuk />} />
         <Route path="/daftar" element={<Daftar />} />

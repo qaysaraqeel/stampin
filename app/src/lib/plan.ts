@@ -1,7 +1,11 @@
-import type { Activity, Member, Message } from './types'
+import type { Activity, AiCredits, Member, Message } from './types'
 
 /** Agreed draft pricing. Nothing is billed. */
 export const plan = { price: 349_000, members: 500, memberStep: 500, memberStepPrice: 149_000, messages: 100, messageCost: 800 }
+
+/** The same numbers as in buy_ai_credits. */
+export const aiPack = { credits: 50, price: 10_000 }
+export const aiLeft = (ai: AiCredits) => Math.max(0, ai.quota - ai.used) + ai.bought
 
 export type Choice = { plan: 'perkenalan' | 'tumbuh'; members: number }
 /** Everything on sale, as on the landing page. private.price in the database decides what is charged. */

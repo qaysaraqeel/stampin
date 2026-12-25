@@ -1,6 +1,6 @@
 -- Many businesses in one database. Safe to run on the live demo: its data stays and becomes business 1.
 --
--- Isolation: every public function runs as the role loyalin_rules, which can only touch rows of the current business
+-- Isolation: every public function runs as the role stampin_rules, which can only touch rows of the current business
 -- (row level security). A query that forgets to filter still cannot reach another business.
 -- The current business comes from the login, or from the customer link on the customer page.
 -- Functions in the private schema run as their caller, so they are covered too, except current_business() itself.
@@ -12,9 +12,9 @@ do $$ begin
 end $$;
 
 do $$ begin
-  if not exists (select 1 from pg_roles where rolname = 'loyalin_rules') then create role loyalin_rules nologin; end if;
+  if not exists (select 1 from pg_roles where rolname = 'stampin_rules') then create role stampin_rules nologin; end if;
 end $$;
-grant loyalin_rules to postgres;
+grant stampin_rules to postgres;
 
 ------------------------------------------------------------------ tables
 
@@ -45,8 +45,8 @@ end $$;
 
 create function private.current_business() returns int
 language sql stable security definer set search_path = '' as $$
-  select case when current_setting('loyalin.token', true) <> ''
-    then (select business_id from public.members where portal_token = current_setting('loyalin.token', true))
+  select case when current_setting('stampin.token', true) <> ''
+    then (select business_id from public.members where portal_token = current_setting('stampin.token', true))
     else (select business_id from private.accounts where user_id = auth.uid()) end
 $$;
 
@@ -137,7 +137,7 @@ begin
   if length(coalesce(p->>'bio', '')) > 48 then perform private.fail('Bio maksimal 48 huruf.'); end if;
   if ((p->>'goal')::int = any(goals)) is not true or ((p->>'theme') = any(themes)) is not true
      or ((p->>'finish') = any(array['matte','pearl','prism','chrome'])) is not true
-     or ((p->>'icon') = any(array['coffee','boba','burger','croissant','donut','ice-cream','loyalin','pizza','utensils'])) is not true
+     or ((p->>'icon') = any(array['coffee','boba','burger','croissant','donut','ice-cream','stampin','pizza','utensils'])) is not true
      or ((p->>'method') = any(array['visit','spend'])) is not true or ((p->>'status') = any(array['active','paused'])) is not true
      or ((p->>'spend')::int between 1000 and 100000000) is not true or ((p->>'minimum')::int between 0 and 100000000) is not true
      or ((p->>'expiry')::int between 0 and 365) is not true
@@ -241,7 +241,7 @@ create or replace function public.portal_open(p_token text) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare v jsonb;
 begin
-  perform set_config('loyalin.token', coalesce(p_token, ''), true);
+  perform set_config('stampin.token', coalesce(p_token, ''), true);
   select jsonb_build_object('business', b.name, 'verified', m.verified, 'phone_hint', '•••• ' || right(m.phone, 4)) ||
     case when not m.verified then '{}'::jsonb else jsonb_build_object(
       'name', m.name, 'phone', m.phone, 'seen_level', m.seen_level,
@@ -251,7 +251,7 @@ begin
          'completed_at', c.completed_at, 'redeemed', c.redeemed, 'expired', not c.redeemed and coalesce(c.expires_at <= now(), false)) order by c.cycle desc)
         from public.cards c where c.member_id = m.id)) end
   into v from public.members m, public.business b where m.portal_token = p_token;
-  perform set_config('loyalin.token', '', true);
+  perform set_config('stampin.token', '', true);
   return v;
 end $$;
 
@@ -260,19 +260,19 @@ language plpgsql security definer set search_path = '' as $$
 declare done boolean;
 begin
   if p_code is distinct from '246810' then return false; end if;
-  perform set_config('loyalin.token', coalesce(p_token, ''), true);
+  perform set_config('stampin.token', coalesce(p_token, ''), true);
   update public.members set verified = true where portal_token = p_token;
   done := found;
-  perform set_config('loyalin.token', '', true);
+  perform set_config('stampin.token', '', true);
   return done;
 end $$;
 
 create or replace function public.portal_seen_level(p_token text) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
-  perform set_config('loyalin.token', coalesce(p_token, ''), true);
+  perform set_config('stampin.token', coalesce(p_token, ''), true);
   update public.members m set seen_level = private.level_no(m.level) where m.portal_token = p_token and m.verified;
-  perform set_config('loyalin.token', '', true);
+  perform set_config('stampin.token', '', true);
 end $$;
 
 ------------------------------------------------------------------ demo reset: the demo business only
@@ -320,11 +320,11 @@ end $$;
 
 ------------------------------------------------------------------ isolation
 
-grant usage on schema public, private to loyalin_rules;
-grant select on private.demo_seed to loyalin_rules;
+grant usage on schema public, private to stampin_rules;
+grant select on private.demo_seed to stampin_rules;
 revoke execute on all functions in schema private from public, anon, authenticated;
-grant execute on all functions in schema private to loyalin_rules;
-grant usage on all sequences in schema public to loyalin_rules;
+grant execute on all functions in schema private to stampin_rules;
+grant usage on all sequences in schema public to stampin_rules;
 
 do $$
 declare t text; f regprocedure;
@@ -333,20 +333,20 @@ begin
     -- The web app only uses the functions, so nobody reads the tables directly any more.
     execute format('drop policy read_after_login on public.%I', t);
     execute format('revoke all on public.%I from anon, authenticated', t);
-    execute format('grant select, insert, update, delete on public.%I to loyalin_rules', t);
-    execute format('create policy own_business on public.%1$I to loyalin_rules using (%2$I = (select private.current_business())) with check (%2$I = (select private.current_business()))',
+    execute format('grant select, insert, update, delete on public.%I to stampin_rules', t);
+    execute format('create policy own_business on public.%1$I to stampin_rules using (%2$I = (select private.current_business())) with check (%2$I = (select private.current_business()))',
       t, case when t in ('business', 'program') then 'id' else 'business_id' end);
   end loop;
 
   -- Taking over a function needs CREATE on the schema, for that moment only.
-  grant create on schema public to loyalin_rules;
+  grant create on schema public to stampin_rules;
   for f in select p.oid::regprocedure from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = any(array[
     'load_dashboard','register_member','update_member','delete_members','give_stamp','redeem_reward','correct_stamp','undo_activity',
     'save_program','save_business','save_staff','save_campaign','send_campaign','delete_campaign','top_up_demo','reset_demo',
     'portal_open','portal_verify','portal_seen_level']) loop
-    execute format('alter function %s owner to loyalin_rules', f);
+    execute format('alter function %s owner to stampin_rules', f);
   end loop;
-  revoke create on schema public from loyalin_rules;
+  revoke create on schema public from stampin_rules;
 end $$;
 
 commit;

@@ -116,11 +116,11 @@ end $$;
 ------------------------------------------------------------------ who may call what
 
 revoke execute on all functions in schema private from public, anon, authenticated;
-grant execute on all functions in schema private to loyalin_rules;
-grant create on schema public to loyalin_rules;
-alter function public.open_business(text, int, text, text, text, text, text) owner to loyalin_rules;
-alter function public.signup_state() owner to loyalin_rules;
-revoke create on schema public from loyalin_rules;
+grant execute on all functions in schema private to stampin_rules;
+grant create on schema public to stampin_rules;
+alter function public.open_business(text, int, text, text, text, text, text) owner to stampin_rules;
+alter function public.signup_state() owner to stampin_rules;
+revoke create on schema public from stampin_rules;
 revoke execute on function public.open_business(text, int, text, text, text, text, text), public.signup_state() from public, anon, authenticated;
 grant execute on function public.open_business(text, int, text, text, text, text, text) to authenticated;
 grant execute on function public.signup_state() to anon, authenticated;

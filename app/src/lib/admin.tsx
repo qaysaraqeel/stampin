@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Navigate } from 'react-router'
+import Loading from '../components/Loading'
 import { supabase } from './supabase'
 import type { Choice } from './plan'
 
@@ -16,7 +17,7 @@ type Admin = AdminData & {
   act: (action: 'suspend' | 'activate' | 'plan' | 'delete' | 'signup' | 'samples', p?: Record<string, unknown>) => Promise<void>
   toast: (message: string) => void
 }
-/** Sore Coffee, which the database protects. */
+/** Cumi Hitam Pak Kris, which the database protects. */
 export const isDemo = (shop: Shop) => shop.id === 1
 export const planOf = (shop: Shop): Choice => ({ plan: shop.plan, members: shop.member_limit })
 
@@ -57,10 +58,11 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   } : null, [data, load])
 
   if (refused) return <Navigate to="/dashboard" replace />
+  if (!value && !failed) return <Loading />
   if (!value) return (
     <div className="logged-out" role="status"><div>
-      <p>{failed ? 'Data belum bisa dimuat. Periksa koneksi internet.' : 'Memuat data…'}</p>
-      {failed && <button className="btn primary" onClick={() => void load()}>Coba lagi</button>}
+      <p>Data belum bisa dimuat. Periksa koneksi internet.</p>
+      <button className="btn primary" onClick={() => void load()}>Coba lagi</button>
     </div></div>
   )
   return (

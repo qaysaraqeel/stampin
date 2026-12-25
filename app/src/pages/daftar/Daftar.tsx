@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
+import Loading from '../../components/Loading'
 import { dateTime, normalizePhone, number, rupiah } from '../../lib/format'
 import { choices, period, planName, price, type Choice } from '../../lib/plan'
 import { useSession } from '../../lib/session'
@@ -72,12 +73,12 @@ export default function Daftar() {
   if (session && state?.has_business) return <Navigate to="/dashboard" replace />
   if (!state) return (
     <Shell {...shell} title="Buat akun bisnis" earned={0}>
-      <div className="masuk-stack"><p className="masuk-note" role="status">{error || 'Memuat…'}</p>{error && <button className="btn primary" onClick={() => void load()}>Coba lagi</button>}</div>
+      <div className="masuk-stack">{error ? <><p className="masuk-note" role="status">{error}</p><button className="btn primary" onClick={() => void load()}>Coba lagi</button></> : <Loading inside />}</div>
     </Shell>
   )
   if (!state.open) return (
     <Shell {...shell} title="Pendaftaran ditutup" earned={0}>
-      <div className="masuk-stack"><p className="masuk-note">Saat ini Loyalin belum menerima bisnis baru. Kalau sudah punya akun, kamu tetap bisa masuk.</p>
+      <div className="masuk-stack"><p className="masuk-note">Saat ini Stampin belum menerima bisnis baru. Kalau sudah punya akun, kamu tetap bisa masuk.</p>
         {session ? <button className="btn primary" onClick={() => void supabase.auth.signOut({ scope: 'local' })}>Pakai akun lain</button> : <Link className="btn primary" to="/masuk">Ke halaman masuk</Link>}</div>
     </Shell>
   )
@@ -99,7 +100,7 @@ export default function Daftar() {
       const result = await supabase.auth.signUp({ email: text('email'), password: String(form.get('password')), options: { data } })
       if (result.error) setError(explain(result.error))
       // Only when email confirmation is still on in Supabase.
-      else if (!result.data.session) setError('Akun belum bisa langsung dipakai. Hubungi tim Loyalin.')
+      else if (!result.data.session) setError('Akun belum bisa langsung dipakai. Hubungi tim Stampin.')
     }
     setBusy(false)
   }

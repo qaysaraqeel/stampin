@@ -25,7 +25,7 @@ export default function Frame({ label, groups, settings, children }: { label: st
   return (
     <div className="layout collapsed" id="dashboard-layout">
       <aside className="sidebar">
-        <div className="brand"><img src="/logo.svg" alt="" /><span>loyalin</span></div>
+        <div className="brand"><img src="/logo.svg" alt="" /><span>stampin</span></div>
         <nav className="nav" aria-label={label}>{groups.map(({ heading, items }, i) => (
           <div key={i} className="nav-group">{heading && <div className="nav-heading">{heading}</div>}{items.map(item => <Item key={item.to} {...item} />)}</div>
         ))}</nav>

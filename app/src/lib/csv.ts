@@ -10,7 +10,7 @@ export const toCsv = (rows: unknown[][]) => '\uFEFF' + rows.map(row => row.map(c
 export function downloadCsv(name: string, csv: string, day = dayOf(Date.now())) {
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })), link = document.createElement('a')
   link.href = url
-  link.download = `loyalin-${name}-${day}.csv`
+  link.download = `stampin-${name}-${day}.csv`
   link.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

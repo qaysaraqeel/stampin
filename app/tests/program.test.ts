@@ -40,7 +40,7 @@ it('level baru memakai id dan warna yang belum dipakai', async () => {
 })
 it('ringkasan aturan', async () => {
   const saved = savedDraft(await load()), level = draftLevels(saved)[0]!
-  expect(ruleSummary(saved, level, false)).toBe('1 stamp setiap pembelian. Kumpulkan 10 stamp untuk Gratis 1 kopi. Sama untuk semua level.')
+  expect(ruleSummary(saved, level, false)).toBe('1 stamp setiap pembelian. Kumpulkan 10 stamp untuk Gratis 1 porsi. Sama untuk semua level.')
   expect(ruleSummary({ ...saved, custom_levels: true, status: 'paused', method: 'spend', spend: 25000, minimum: 20000, expiry: 7 }, level, true))
-    .toBe('Level 1, Kenalan. Program sedang dijeda. 1 stamp setiap belanja Rp25.000, minimum transaksi Rp20.000. Kumpulkan 10 stamp untuk Gratis 1 kopi. Reward berlaku 7 hari.')
+    .toBe('Level 1, Kenalan. Program sedang dijeda. 1 stamp setiap belanja Rp25.000, minimum transaksi Rp20.000. Kumpulkan 10 stamp untuk Gratis 1 porsi. Reward berlaku 7 hari.')
 })

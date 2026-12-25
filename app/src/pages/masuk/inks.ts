@@ -11,8 +11,8 @@ export type Ink = keyof typeof inks
 
 /** The landing page's swatches: name on screen and gradient. */
 export const swatches: [Ink, string, string][] = [
-  ['aurora', 'Aurora', '#344db0,#bf75b4,#efab68'],
   ['forest', 'Forest', '#193d32,#54845d,#d0ce9a'],
+  ['aurora', 'Aurora', '#344db0,#bf75b4,#efab68'],
   ['berry', 'Berry', '#63204b,#b35c80,#e7abbc'],
   ['ocean', 'Ocean', '#17366a,#227db0,#77d0dd'],
   ['amber', 'Amber', '#713a32,#b16a31,#e9b263'],
@@ -20,12 +20,12 @@ export const swatches: [Ink, string, string][] = [
 ]
 
 // The landing page reads and writes the same key, so both pages show the same colour.
-const key = 'loyalin-theme'
-/** The colour last picked here or on the landing page, or aurora. */
+const key = 'stampin-ink'
+/** The colour last picked here or on the landing page, or the brand's green. */
 export function savedInk(): Ink {
   let saved: string | null = null
   try { saved = localStorage.getItem(key) } catch { /* storage is blocked: use the default */ }
-  return saved !== null && Object.hasOwn(inks, saved) ? saved as Ink : 'aurora'
+  return saved !== null && Object.hasOwn(inks, saved) ? saved as Ink : 'forest'
 }
 export function saveInk(ink: Ink) {
   try { localStorage.setItem(key, ink) } catch { /* storage is blocked: the choice lasts until the page closes */ }

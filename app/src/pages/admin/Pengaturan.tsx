@@ -27,7 +27,7 @@ export default function Pengaturan() {
       )}
       {asking === 'samples' && (
         <FormDialog title="Segarkan bisnis contoh?" submit="Segarkan" onClose={close} onSubmit={async () => { await act('samples'); toast('Bisnis contoh disegarkan.') }}>
-          <p className="modal-note">Lima bisnis contoh dibuat ulang seperti semula, termasuk yang sudah kamu ubah atau hapus. Bisnis asli dan Sore Coffee tidak tersentuh.</p>
+          <p className="modal-note">Lima bisnis contoh dibuat ulang seperti semula, termasuk yang sudah kamu ubah atau hapus. Akun login pemiliknya tetap tersambung. Bisnis asli dan Cumi Hitam Pak Kris tidak tersentuh.</p>
         </FormDialog>
       )}
     </main>

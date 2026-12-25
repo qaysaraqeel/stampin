@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useDashboard } from '../lib/dashboard'
-import { cardId, initial, number } from '../lib/format'
+import { cardId, number } from '../lib/format'
+import MemberAvatar from './MemberAvatar'
 import { readyRewards, rewardAvailable, rewardState } from '../lib/members'
 import { afterFull, findCard, needsAmount, normalizeScanId, recentStamp, stampCount } from '../lib/scan'
 import Camera from './Camera'
@@ -119,7 +120,7 @@ export default function ScanDialog({ onClose }: { onClose: () => void }) {
       {camera
         ? <Camera onClose={() => setCamera(false)} onError={text => { setCamera(false); setNote({ text, error: true }) }}
             onRead={text => {
-              if (!normalizeScanId(text)) return setNote({ text: 'QR ini bukan kartu Loyalin.', error: true })
+              if (!normalizeScanId(text)) return setNote({ text: 'QR ini bukan kartu Stampin.', error: true })
               setCamera(false)
               void verify(text)
             }} />
@@ -138,7 +139,7 @@ export default function ScanDialog({ onClose }: { onClose: () => void }) {
       {found && (
         <div className="scan-preview">
           <div className="scan-member">
-            <span className="member-avatar">{initial(found.member.name)}</span>
+            <MemberAvatar member={found.member} />
             <div className="scan-identity"><strong>{found.member.name}</strong><small>{cardId(found.card.id)} · Level {found.card.level_no} {found.card.level}</small></div>
             <span className={isStamp || allowed ? 'status' : 'status paused'}>{isStamp ? 'Aktif' : rewardState(found.card)}</span>
           </div>

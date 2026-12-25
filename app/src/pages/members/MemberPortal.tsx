@@ -1,5 +1,6 @@
 import { toDataURL } from 'qrcode'
 import { useEffect, useRef, useState } from 'react'
+import Loading from '../../components/Loading'
 import { Dialog } from '../../components/Dialog'
 import { useDashboard } from '../../lib/dashboard'
 import { portalLink, previewMessage } from '../../lib/portal'
@@ -41,8 +42,8 @@ function Preview({ member, onClose }: { member: Member; onClose: () => void }) {
     const size = () => { const factor = Math.min(1, box.current!.clientWidth / 390); setScale({ factor, height: box.current!.clientHeight / factor }) }
     const receive = (event: MessageEvent) => {
       if (event.source !== frame.current?.contentWindow) return
-      if (event.data?.type === 'loyalin-portal-ready') frame.current!.contentWindow!.postMessage(previewMessage(member, levels), location.origin)
-      if (event.data?.type === 'loyalin-portal-shown') setReady(true)
+      if (event.data?.type === 'stampin-portal-ready') frame.current!.contentWindow!.postMessage(previewMessage(member, levels), location.origin)
+      if (event.data?.type === 'stampin-portal-shown') setReady(true)
     }
     size()
     addEventListener('resize', size)
@@ -52,7 +53,7 @@ function Preview({ member, onClose }: { member: Member; onClose: () => void }) {
   return (
     <Dialog id="portal-dialog" title={`Halaman ${member.name}`} onClose={onClose}>
       <div className="portal-frame" ref={box}>
-        <p role="status">{ready ? '' : 'Memuat halaman…'}</p>
+        {!ready && <Loading inside />}
         <iframe ref={frame} className={ready ? 'ready' : undefined} src="/customer.html?preview" title={`Pratinjau halaman pelanggan ${member.name}`}
           style={{ height: scale.height, transform: `scale(${scale.factor})` }} />
       </div>

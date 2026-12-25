@@ -62,7 +62,7 @@ export default function Masuk() {
         {forgot
           ? <form key="forgot" onSubmit={e => { e.preventDefault(); setMode('sent') }} onFocus={() => setTouched(true)} onInput={change}>
               <label className="field">Email<input name="email" type="email" autoComplete="username" required autoFocus placeholder="nama@bisnis.com" defaultValue={email} readOnly={mode === 'sent'} /></label>
-              <p className="masuk-sent" role="status">{mode === 'sent' && 'Ini simulasi, jadi email tidak dikirim. Untuk masuk ke demo ini, minta password ke tim Loyalin.'}</p>
+              <p className="masuk-sent" role="status">{mode === 'sent' && 'Ini simulasi, jadi email tidak dikirim. Untuk masuk ke demo ini, minta password ke tim Stampin.'}</p>
               {mode === 'forgot' && <button className="btn primary">Kirim link reset</button>}
               <button className="masuk-link" type="button" onClick={() => turnTo('back')}>Kembali ke login</button>
             </form>

@@ -46,8 +46,8 @@ it('membayar dua kali tetap satu bisnis dan satu pembayaran', async () => {
 })
 
 it('nama yang sama mendapat alamat berbeda', async () => {
-  await pay(A, { p_name: 'Sore Coffee' }); await pay(B, { p_name: '☕' })
-  expect((await db.rows('select slug from business order by id')).map(b => b.slug)).toEqual(['sore-coffee', 'sore-coffee-2', 'bisnis'])
+  await pay(A, { p_name: 'Cumi Hitam Pak Kris' }); await pay(B, { p_name: '☕' })
+  expect((await db.rows('select slug from business order by id')).map(b => b.slug)).toEqual(['cumi-hitam-pak-kris', 'cumi-hitam-pak-kris-2', 'bisnis'])
 })
 
 it('isian yang salah dan pengunjung tanpa akun ditolak', async () => {

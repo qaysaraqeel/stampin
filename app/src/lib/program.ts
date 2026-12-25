@@ -57,6 +57,6 @@ export function ruleSummary(draft: Draft, level: Level, showLevel: boolean) {
 }
 
 // Only for the first steps on Overview, so remembering it in this browser is enough.
-const savedKey = (business: number) => `loyalin-program-saved-${business}`
+const savedKey = (business: number) => `stampin-program-saved-${business}`
 export const programSaved = (business: number) => localStorage.getItem(savedKey(business)) !== null
 export const markProgramSaved = (business: number) => localStorage.setItem(savedKey(business), '1')

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 export type Appearance = 'light' | 'dark' | 'system'
-const key = 'loyalin-business-appearance'
+const key = 'stampin-business-appearance'
 const systemDark = matchMedia('(prefers-color-scheme: dark)')
 
 export function useAppearance() {

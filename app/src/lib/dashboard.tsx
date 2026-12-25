@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Navigate } from 'react-router'
 import { joinMembers } from './members'
+import Loading from '../components/Loading'
 import { supabase } from './supabase'
 import type { DashboardData, Member, Staff } from './types'
 
@@ -16,7 +17,7 @@ type Dashboard = Omit<DashboardData, 'members' | 'cards'> & {
   toast: (message: string) => void
 }
 /** Kept for this browser tab, so refreshing does not leave Mode kasir. */
-export const operatorKey = 'loyalin-operator'
+export const operatorKey = 'stampin-operator'
 const Context = createContext<Dashboard | null>(null)
 export function useDashboard() {
   const value = useContext(Context)
@@ -87,14 +88,15 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
   if (without === 'unpaid') return <Navigate to="/daftar" replace />
   if (without === 'suspended') return (
     <div className="logged-out" role="status"><div>
-      <p>Bisnismu sedang ditangguhkan oleh Loyalin. Kartu pelangganmu tetap bisa dibuka.</p>
+      <p>Bisnismu sedang ditangguhkan oleh Stampin. Kartu pelangganmu tetap bisa dibuka.</p>
       <button className="btn primary" onClick={() => void supabase.auth.signOut({ scope: 'local' })}>Keluar</button>
     </div></div>
   )
+  if (!value && !failed) return <Loading />
   if (!value) return (
     <div className="logged-out" role="status"><div>
-      <p>{failed ? 'Data belum bisa dimuat. Periksa koneksi internet.' : 'Memuat data…'}</p>
-      {failed && <button className="btn primary" onClick={() => void reload()}>Coba lagi</button>}
+      <p>Data belum bisa dimuat. Periksa koneksi internet.</p>
+      <button className="btn primary" onClick={() => void reload()}>Coba lagi</button>
     </div></div>
   )
   return (

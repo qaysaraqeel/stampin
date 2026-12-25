@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Card } from '../lib/types'
 
-export type CardFace = Pick<Card, 'business' | 'bio' | 'reward' | 'goal' | 'theme' | 'finish' | 'icon' | 'id' | 'cycle' | 'earned' | 'level' | 'level_no'>
+export type CardFace = Pick<Card, 'business' | 'bio' | 'reward' | 'goal' | 'theme' | 'finish' | 'icon' | 'id' | 'cycle' | 'earned' | 'level' | 'level_no'> & { /** The customer's own face; without it the card shows the Stampin mark. */ face?: number | null }
 /** Turns the card to one side when `count` changes. Without it every new card starts at the front. */
 export type Turn = { side: 'front' | 'back'; count: number }
 
@@ -9,13 +9,13 @@ export type Turn = { side: 'front' | 'back'; count: number }
 export default function CardFrame({ card, turn, className = 'card-frame', size }: { card: CardFace; turn?: Turn; className?: string; size?: 'wide' | 'overview' | 'login' }) {
   const ref = useRef<HTMLIFrameElement>(null), turned = useRef(-1)
   const [ready, setReady] = useState(false)
-  const { business, bio, reward, goal, theme, finish, icon, id, cycle, earned, level, level_no: levelNo } = card
-  const face = JSON.stringify({ business, bio, reward, goal, theme, finish, icon, id, cycle, earned, level, levelNo })
+  const { business, bio, reward, goal, theme, finish, icon, id, cycle, earned, level, level_no: levelNo, face: chosen } = card
+  const face = JSON.stringify({ business, bio, reward, goal, theme, finish, icon, id, cycle, earned, level, levelNo, face: chosen })
   useEffect(() => {
     if (!ready) return
     const side = turn && (turn.count === turned.current ? 'keep' : turn.side)
     turned.current = turn?.count ?? -1
-    ref.current!.contentWindow!.postMessage({ type: 'loyalin-preview', card: JSON.parse(face), side }, location.origin)
+    ref.current!.contentWindow!.postMessage({ type: 'stampin-preview', card: JSON.parse(face), side }, location.origin)
   }, [face, ready, turn])
   return <iframe ref={ref} className={className} src={size ? `/card.html?${size}` : '/card.html'} title="Kartu loyalitas 3D, geser atau ketuk untuk memutar" onLoad={() => setReady(true)} />
 }

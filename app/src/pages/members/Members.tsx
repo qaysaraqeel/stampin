@@ -4,7 +4,8 @@ import Icon from '../../components/Icon'
 import Pagination from '../../components/Pagination'
 import ScanDialog from '../../components/ScanDialog'
 import { useDashboard } from '../../lib/dashboard'
-import { initial, number, phone } from '../../lib/format'
+import { number, phone } from '../../lib/format'
+import MemberAvatar from '../../components/MemberAvatar'
 import { filterMembers, noFilter, readyRewards, type MemberFilter } from '../../lib/members'
 import type { Member } from '../../lib/types'
 import UtilityBar from '../dashboard/UtilityBar'
@@ -116,7 +117,7 @@ export default function Members() {
                   <tr key={member.id} onClick={() => selected ? select([member.id], !checked) : setOpenId(member.id)}>
                     <td><div className="member-cell">
                       {selected && <input type="checkbox" aria-label={`Pilih ${member.name}`} checked={checked} onClick={e => e.stopPropagation()} onChange={e => select([member.id], e.target.checked)} />}
-                      <span className="member-avatar">{initial(member.name)}</span>
+                      <MemberAvatar member={member} />
                       <div><span className="member-name">{member.name}</span><span className="member-phone">{phone(member.phone)}</span></div>
                     </div></td>
                     <td className="member-tier"><strong>{level.name}</strong><small>Level {level.no}</small></td>

@@ -13,7 +13,7 @@ const commands: { label: string; type: 'Menu' | 'Aksi'; to: string; state?: obje
   { label: 'Settings', type: 'Menu', to: 'settings' },
   { label: 'Tambah member', type: 'Aksi', to: 'members', state: { open: 'add' } }, { label: 'Scan kartu', type: 'Aksi', to: 'members', state: { open: 'scan' } },
 ]
-const readKey = 'loyalin-notifications-read'
+const readKey = 'stampin-notifications-read'
 
 /** Search, notifications and profile, at the top right of every page. */
 export default function UtilityBar() {

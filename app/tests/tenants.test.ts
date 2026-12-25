@@ -58,7 +58,7 @@ describe('data antarbisnis', () => {
     await refuse(() => other('send_campaign', { p_campaign: draft }), /tidak ditemukan/)
     await refuse(() => other('delete_campaign', { p_campaign: draft }), /tidak ditemukan/)
     await refuse(() => other('reset_demo'), /hanya untuk akun demo/)
-    await refuse(() => other('save_business', { p: { slug: 'sore-coffee' } }), /sudah dipakai bisnis lain/)
+    await refuse(() => other('save_business', { p: { slug: 'cumi-hitam-pak-kris' } }), /sudah dipakai bisnis lain/)
     expect(await other('delete_members', { p_members: [rani.id] })).toBe(0)
     expect(await snapshot(1)).toBe(before)
   })
@@ -81,7 +81,7 @@ describe('data antarbisnis', () => {
     const open = (token: string, role: string) => db.call<any>('portal_open', { p_token: token }, role)
     mine.token = (await db.member('Rani Dua')).portal_token // changing the number replaced the link
     for (const role of ['anon', 'authenticated']) {
-      expect(await open('ranidemo2345', role)).toMatchObject({ business: 'Sore Coffee' })
+      expect(await open('ranidemo2345', role)).toMatchObject({ business: 'Cumi Hitam Pak Kris' })
       expect(await open(mine.token, role)).toMatchObject({ business: 'Roti Lagi' })
     }
     expect(await db.call('portal_verify', { p_token: mine.token, p_code: '246810' }, 'anon')).toBe(true)
@@ -105,9 +105,9 @@ describe('data antarbisnis', () => {
   })
 
   it('tidak ada fungsi publik yang melewati penyaringan', async () => {
-    const open = await db.rows("select proname from pg_proc where pronamespace = 'public'::regnamespace and pg_get_userbyid(proowner) <> 'loyalin_rules'")
+    const open = await db.rows("select proname from pg_proc where pronamespace = 'public'::regnamespace and pg_get_userbyid(proowner) <> 'stampin_rules'")
     expect(open).toEqual([])
-    expect(await db.one("select rolbypassrls, rolsuper from pg_roles where rolname = 'loyalin_rules'")).toEqual({ rolbypassrls: false, rolsuper: false })
+    expect(await db.one("select rolbypassrls, rolsuper from pg_roles where rolname = 'stampin_rules'")).toEqual({ rolbypassrls: false, rolsuper: false })
     expect((await db.rows("select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity"))).toEqual([])
   })
 })

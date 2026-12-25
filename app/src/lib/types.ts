@@ -19,7 +19,7 @@ export type Activity = {
 }
 export type MemberRow = {
   id: number; name: string; phone: string; verified: boolean; consent: boolean; marketing_consent: boolean
-  level: number; portal_token: string; created_at: string
+  level: number; portal_token: string; created_at: string; /** 1 to 9; null until the customer picks one. */ face: number | null
 }
 /** A member with the active card and the finished cards, newest first. */
 export type Member = MemberRow & { active: Card; history: Card[] }
@@ -34,9 +34,16 @@ export type Business = {
   id: number; name: string; bio: string; slug: string; category: string; address: string; phone: string; wa_connected: boolean
   notify: Record<'new' | 'stamp' | 'unlock' | 'reward', boolean>; balance: number; plan_start: string; plan_renews: string
   plan: 'perkenalan' | 'tumbuh'; member_limit: number
+  ai_enabled: boolean
 }
+/** AI credits: `used` of this month's `quota`, and what is left of the `bought` ones. */
+export type AiCredits = { quota: number; used: number; bought: number }
+/** `hour` is Jakarta time. `name` is the connected Telegram account. */
+export type Telegram = { connected: boolean; name: string | null; report: boolean; hour: number }
 export type DashboardData = {
   business: Business
+  ai: AiCredits
+  telegram: Telegram
   program: Program
   levels: Level[]; staff: Staff[]; members: MemberRow[]; cards: Card[]; activities: Activity[]; campaigns: Campaign[]; messages: Message[]
 }

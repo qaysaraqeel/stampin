@@ -4,14 +4,15 @@ import { FormDialog, useSubmit } from '../../components/Dialog'
 import Icon, { type IconName } from '../../components/Icon'
 import { useDashboard } from '../../lib/dashboard'
 import { date, initial, number, phone, rupiah } from '../../lib/format'
-import { messagesUsed, plan, planName, price, type Choice } from '../../lib/plan'
+import { aiLeft, aiPack, messagesUsed, plan, planName, price, type Choice } from '../../lib/plan'
 import { portalLink } from '../../lib/portal'
+import { supabase } from '../../lib/supabase'
 import type { Business as BusinessData } from '../../lib/types'
 import UtilityBar from '../dashboard/UtilityBar'
 
 const tabs = {
   business: ['Profil Bisnis', 'shop', Business], team: ['Kelola Tim', 'members', Team], whatsapp: ['WhatsApp & Notifikasi', 'whatsapp', WhatsApp],
-  account: ['Akun & Keamanan', 'shield', Account], plan: ['Paket & Penggunaan', 'program', Plan],
+  ai: ['Telegram & AI', 'telegram', Ai], account: ['Akun & Keamanan', 'shield', Account], plan: ['Paket & Penggunaan', 'program', Plan],
 } satisfies Record<string, [string, IconName, () => ReactNode]>
 type Tab = keyof typeof tabs
 
@@ -126,6 +127,49 @@ function WhatsApp() {
     <div className="settings-divider" /><h3 className="settings-subtitle">Aktivitas notifikasi demo</h3>
     <div className="wa-outbox">{messages.slice(0, 5).map(message => <div key={message.id} className="wa-log-row"><div><strong>{message.name}</strong><small>{message.type}</small></div><span className="staff-status active">Simulasi</span></div>)}</div>
     {!messages.length && <p className="settings-note">Belum ada notifikasi yang disimulasikan.</p>}
+  </>
+}
+
+function Ai() {
+  const { business, ai, telegram, operator, act, toast } = useDashboard()
+  const [busy, setBusy] = useState(false), [link, setLink] = useState(''), on = business.ai_enabled
+  async function run(name: string, args: Record<string, unknown>, done: string) {
+    setBusy(true)
+    try { await act(name, args); toast(done) } catch (error) { toast((error as Error).message) }
+    setBusy(false)
+  }
+  async function connect() {
+    setBusy(true)
+    const { data, error } = await supabase.functions.invoke('telegram', { body: { action: 'link', operator: operator.id } })
+    if (data?.url) setLink(data.url)
+    else toast(error || !data?.error ? 'Telegram belum bisa dihubungi. Coba lagi.' : data.error)
+    setBusy(false)
+  }
+  const save = (report: boolean, hour: number) => run('telegram_save', { p_report: report, p_hour: hour }, 'Laporan harian disimpan.')
+  return <>
+    <div className="settings-heading"><h2>Telegram &amp; AI</h2></div>
+    <div className="wa-connection"><div className="wa-symbol"><Icon name="telegram" size={19} /></div>
+      <div className="wa-info"><strong>Telegram</strong>{telegram.name && <small>{telegram.name}</small>}<span className={telegram.connected ? 'status' : 'status paused'}>{telegram.connected ? 'Terhubung' : 'Belum terhubung'}</span></div>
+      {telegram.connected ? <button type="button" className="btn" disabled={busy} onClick={() => { setLink(''); void run('telegram_unlink', {}, 'Telegram diputuskan.') }}>Putuskan</button>
+        : link ? <a className="btn primary" href={link} target="_blank" rel="noreferrer">Buka Telegram</a>
+        : <button type="button" className="btn" disabled={busy} onClick={() => void connect()}>{busy ? 'Menyiapkan…' : 'Hubungkan'}</button>}</div>
+    {!telegram.connected && link && <p className="settings-note">Tekan <strong>Start</strong> di Telegram, lalu kembali ke sini. Tautan berlaku 10 menit dan hanya sekali pakai. <button type="button" className="text-btn" disabled={busy} onClick={() => void connect()}>Buat tautan baru</button></p>}
+    <div className="settings-divider" /><h3 className="settings-subtitle">Laporan harian</h3>
+    <label className="setting-toggle-row"><span>Kirim laporan ke Telegram</span><input className="setting-switch" type="checkbox" checked={telegram.report} disabled={busy}
+      onChange={() => void save(!telegram.report, telegram.hour)} /><span className="switch-track" aria-hidden="true" /></label>
+    <label className="setting-toggle-row"><span>Jam laporan (WIB)</span><select className="select" value={telegram.hour} disabled={busy || !telegram.report} onChange={e => void save(true, Number(e.target.value))}>
+      {Array.from({ length: 18 }, (_, i) => i + 6).map(hour => <option key={hour} value={hour}>{String(hour).padStart(2, '0')}.00</option>)}</select></label>
+    <p className="settings-note">Gratis, sekali sehari. Laporan sebelum jam 12.00 berisi data kemarin.</p>
+    <div className="settings-divider" /><h3 className="settings-subtitle">Izin AI</h3>
+    <label className="setting-toggle-row"><span>Izinkan AI untuk draft pesan, saran laporan, dan pertanyaan di Telegram</span><input className="setting-switch" type="checkbox" checked={on} disabled={busy}
+      onChange={() => void run('ai_permission', { p_enabled: !on }, on ? 'Fitur AI dimatikan.' : 'Fitur AI aktif.')} /><span className="switch-track" aria-hidden="true" /></label>
+    <p className="settings-note">Yang dikirim ke Groq hanya nama dan jenis bisnis, isi campaign (nama, target, reward), angka ringkasan harian, dan pertanyaan yang kamu ketik di bot. Nama dan nomor pelanggan dari Stampin tidak ikut.</p>
+    <div className="settings-divider" /><h3 className="settings-subtitle">Kredit AI</h3>
+    <div className="plan-usage"><Usage label="Kredit bulan ini" used={ai.used} limit={ai.quota} note="1 draft atau 1 pertanyaan bebas di Telegram memakai 1 kredit. Laporan harian dan tombol bot gratis. Jatah diperbarui setiap tanggal 1." /></div>
+    {business.plan === 'tumbuh' && <><div className="settings-divider" />
+    <div className="plan-balance"><div><strong>{number(aiLeft(ai))} kredit</strong><small>Total tersisa, termasuk {number(ai.bought)} kredit tambahan yang tidak hangus.</small></div>
+      <button type="button" className="btn" disabled={busy} onClick={() => void run('buy_ai_credits', {}, `${aiPack.credits} kredit AI ditambahkan dari saldo demo.`)}>Tambah {aiPack.credits} kredit · {rupiah(aiPack.price)}</button></div>
+    <p className="settings-note">Dibayar dari saldo campaign, sekarang {rupiah(business.balance)}. Pembayaran di demo ini simulasi.</p></>}
   </>
 }
 

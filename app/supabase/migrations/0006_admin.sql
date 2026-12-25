@@ -27,8 +27,8 @@ alter table private.admin_log enable row level security;
 -- A suspended business is nobody's current business, so its dashboard gets nothing. Customer links keep working.
 create or replace function private.current_business() returns int
 language sql stable security definer set search_path = '' as $$
-  select case when current_setting('loyalin.token', true) <> ''
-    then (select business_id from public.members where portal_token = current_setting('loyalin.token', true))
+  select case when current_setting('stampin.token', true) <> ''
+    then (select business_id from public.members where portal_token = current_setting('stampin.token', true))
     else (select b.id from private.accounts a join public.business b on b.id = a.business_id where a.user_id = auth.uid() and b.status = 'active') end
 $$;
 
@@ -160,11 +160,11 @@ create function public.admin_do(p_action text, p jsonb) returns void language sq
 ------------------------------------------------------------------ who may call what
 
 revoke execute on all functions in schema private from public, anon, authenticated;
-grant execute on all functions in schema private to loyalin_rules;
-grant create on schema public to loyalin_rules;
-alter function public.admin_load() owner to loyalin_rules;
-alter function public.admin_do(text, jsonb) owner to loyalin_rules;
-revoke create on schema public from loyalin_rules;
+grant execute on all functions in schema private to stampin_rules;
+grant create on schema public to stampin_rules;
+alter function public.admin_load() owner to stampin_rules;
+alter function public.admin_do(text, jsonb) owner to stampin_rules;
+revoke create on schema public from stampin_rules;
 revoke execute on function public.admin_load(), public.admin_do(text, jsonb) from public, anon, authenticated;
 grant execute on function public.admin_load(), public.admin_do(text, jsonb) to authenticated;
 

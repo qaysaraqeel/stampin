@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="app/public/logo.svg" alt="Logo Loyalin" width="72">
+<img src="app/public/logo.svg" alt="Logo Stampin" width="72">
 
-# Loyalin
+# Stampin
 
 **Kartu loyalitas digital untuk bisnis F&B.**<br>
 Kunjungan sederhana, hubungan yang bermakna.
 
-[**Buka demo**](https://loyalin-demo.vercel.app) · [Fitur](#fitur) · [Pratinjau](#pratinjau) · [Arsitektur](#arsitektur) · [Menjalankan proyek](#menjalankan-proyek)
+[Fitur](#fitur) · [Pratinjau](#pratinjau) · [Arsitektur](#arsitektur) · [Menjalankan proyek](#menjalankan-proyek)
 
 ![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)
@@ -17,13 +17,13 @@ Kunjungan sederhana, hubungan yang bermakna.
 
 </div>
 
-<a href="https://loyalin-demo.vercel.app"><img src="docs/gambar/landing.jpg" alt="Landing page Loyalin dengan kartu loyalitas 3D"></a>
+<img src="docs/gambar/landing.jpg" alt="Landing page Stampin dengan kartu loyalitas 3D">
 
-## Tentang Loyalin
+## Tentang Stampin
 
-Kartu stamp kertas mudah hilang, dan pemilik usaha tidak tahu siapa pelanggan yang kembali. Loyalin memindahkan kartu itu ke ponsel pelanggan tanpa perlu mengunduh aplikasi. Pemilik usaha mendapat data kunjungan, reward, dan pelanggan yang mulai jarang datang.
+Kartu stamp kertas mudah hilang, dan pemilik usaha tidak tahu siapa pelanggan yang kembali. Stampin memindahkan kartu itu ke ponsel pelanggan tanpa perlu mengunduh aplikasi. Pemilik usaha mendapat data kunjungan, reward, dan pelanggan yang mulai jarang datang.
 
-Proyek ini adalah demo MVP untuk kompetisi inovasi VibeIT.
+Proyek ini masih berupa demo MVP.
 
 ## Fitur
 
@@ -58,9 +58,7 @@ Semua nama, nomor, dan angka pada gambar adalah data contoh.
 
 ## Mencoba demo
 
-1. Buka [loyalin-demo.vercel.app](https://loyalin-demo.vercel.app).
-2. Lihat sisi pelanggan lewat [kartu Rani](https://loyalin-demo.vercel.app/sore-coffee/m/ranidemo2345). Kode verifikasi contoh tampil di layar.
-3. Masuk ke dashboard bisnis dengan akun demo yang diberikan terpisah kepada juri.
+Versi ini belum dipasang online. Ikuti [Menjalankan proyek](#menjalankan-proyek) untuk membukanya di komputer sendiri.
 
 ### Batasan demo
 

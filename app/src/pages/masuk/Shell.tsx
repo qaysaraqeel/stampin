@@ -5,9 +5,9 @@ import './masuk.css'
 import Ticket from './Ticket'
 import Weave from './Weave'
 
-const face = { business: 'Loyalin', bio: 'Kartu loyalitas digital', reward: 'Dashboard terbuka', goal: 3, finish: 'matte', icon: 'coffee', id: '000000000001', cycle: 1, level: 'Kenalan', level_no: 1 }
+const face = { business: 'Stampin', bio: 'Kartu loyalitas digital', reward: 'Dashboard terbuka', goal: 3, finish: 'matte', icon: 'coffee', id: '000000000001', cycle: 1, level: 'Kenalan', level_no: 1 }
 
-/** The page around the login and sign-up tickets: the woven ground, the 3D card with its colours, and the ticket. */
+/** The page around the login and sign-up tickets: the dotted ground, the 3D card with its colours, and the ticket. */
 export default function Shell({ title, torn = false, long = false, theme, onTheme, earned, touched, business, onBack, children }: {
   title: string; torn?: boolean; /** Room for more fields: a smaller title. */ long?: boolean
   theme: Ink; onTheme: (ink: Ink) => void; earned: number; /** Shows the stamps. */ touched: boolean; business?: string; onBack?: () => void; children: ReactNode
@@ -18,7 +18,7 @@ export default function Shell({ title, torn = false, long = false, theme, onThem
       <Ticket torn={torn} title={title} onBack={onBack}>{children}</Ticket>
       <Weave colours={colours} />
       <section className="masuk-scene">
-        <a className="brand" href="/" aria-label="Loyalin, ke halaman utama"><img src="/logo.svg" alt="" /><span>loyalin</span></a>
+        <a className="brand" href="/" aria-label="Stampin, ke halaman utama"><img src="/logo.svg" alt="" /><span>stampin</span></a>
         <CardFrame size="login" className="masuk-card" card={card} turn={{ side: touched ? 'back' : 'front', count: Number(touched) }} />
         <div className="masuk-swatches" role="group" aria-label="Pilih warna kartu">
           {swatches.map(([ink, name, stops]) => <button key={ink} type="button" aria-label={name} aria-pressed={ink === theme}

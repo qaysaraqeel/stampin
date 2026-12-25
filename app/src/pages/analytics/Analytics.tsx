@@ -27,7 +27,7 @@ export default function Analytics() {
     const range = makeRange(from, to, today)
     return range && analyticsReport({ members, levels, activities }, range)
   }, [from, to, today, members, levels, activities])
-  const source = data.business.id === 1 ? 'Data demo' : data.business.name // only Sore Coffee has made-up numbers
+  const source = data.business.id === 1 ? 'Data demo' : data.business.name // only Cumi Hitam Pak Kris has made-up numbers
   const levelName = (member: Member) => levels.find(level => level.id === member.level)?.name ?? ''
   const opened = members.find(member => member.id === openId)
 

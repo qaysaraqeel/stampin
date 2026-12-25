@@ -1,1 +1,9 @@
 body{margin:0}
+.loading{position:fixed;inset:0;display:grid;place-items:center}
+.loading.inside{position:static;height:100%;min-height:96px}
+.loading img{display:block;width:64px;height:64px;animation:loading-in .25s .12s both,loading-breathe 1.6s .37s ease-in-out infinite alternate}
+.loading.inside img{width:44px;height:44px}
+html[data-theme="dark"] .loading img{filter:invert(1)}
+@keyframes loading-in{from{opacity:0}}
+@keyframes loading-breathe{to{opacity:.35;transform:scale(.94)}}
+@media(prefers-reduced-motion:reduce){.loading img{animation:none}}

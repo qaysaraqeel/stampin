@@ -1,4 +1,4 @@
--- Loyalin demo: one business, one shared demo login.
+-- Stampin demo: one business, one shared demo login.
 -- Pages may read tables after login. Every change goes through the functions in 0002.
 
 create schema if not exists private;

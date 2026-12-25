@@ -2,7 +2,8 @@ import { useState } from 'react'
 import CardFrame, { themeGradients } from '../../components/CardFrame'
 import { Dialog } from '../../components/Dialog'
 import { useDashboard } from '../../lib/dashboard'
-import { ago, cardId, date, initial, phone } from '../../lib/format'
+import { ago, cardId, date, phone } from '../../lib/format'
+import MemberAvatar from '../../components/MemberAvatar'
 import { activityLabel, rewardAvailable, rewardState } from '../../lib/members'
 import type { Member } from '../../lib/types'
 import { CorrectStamp, EditMember } from './MemberDialogs'
@@ -34,7 +35,7 @@ export default function MemberDrawer({ member, onClose, onDelete }: { member: Me
       <Dialog drawer id="member-detail" title="Detail member" onClose={onClose}>
         <div className="drawer-body">
           <div className="drawer-profile">
-            <span className="member-avatar">{initial(member.name)}</span>
+            <MemberAvatar member={member} />
             <div><h3>{member.name}</h3><p>{phone(member.phone)}</p><Verified member={member} /></div>
           </div>
           <div className="detail-level">
@@ -48,7 +49,7 @@ export default function MemberDrawer({ member, onClose, onDelete }: { member: Me
           <section className="drawer-section">
             <div className="drawer-section-head"><h3>{isActive ? 'Kartu aktif' : 'Kartu selesai'} · {card.level}</h3>
               {!isActive && <button className="text-btn" onClick={() => setCardChoice(null)}>Kembali ke kartu aktif</button>}</div>
-            <CardFrame card={card} />
+            <CardFrame card={{ ...card, face: member.face }} />
             <div className="drawer-card-meta"><span>{cardId(card.id)}</span>
               <span>{isActive ? 'Aktif' : card.redeemed ? 'Reward sudah ditukar' : rewardAvailable(card) ? 'Reward siap ditukar' : 'Reward kedaluwarsa'}</span></div>
           </section>

@@ -139,7 +139,7 @@ export type Report = ReturnType<typeof analyticsReport>
 export const rewardLabels = { redeemed: 'Ditukar', ready: 'Siap ditukar', expired: 'Kedaluwarsa' }
 export function analyticsCsv({ range, stats, previous, trend, progress, peak, segments, levels }: Report, source: string) {
   return toCsv([
-    ['Loyalin Analytics', source], ['Periode', range.from, range.to],
+    ['Stampin Analytics', source], ['Periode', range.from, range.to],
     ['Ringkasan', 'Periode ini', 'Periode sebelumnya', 'Pembilang', 'Penyebut'], ...kpis.map(({ key, title }) => [title, kpiText(key, stats.counts[key]), kpiText(key, previous.counts[key]), ...stats.counts[key]]), [],
     ['Interval mulai', 'Interval akhir', 'Member baru', 'Member kembali'], ...trend.map(x => [x.from, x.to, x.joined, x.returning]), [],
     ['Progres kartu aktif', 'Jumlah kartu'], ...progress.map(x => [x.label, x.cards]), [],

@@ -21,7 +21,7 @@ export default function Bisnis() {
   const change = (set: (value: string) => void) => (event: { target: { value: string } }) => { set(event.target.value); setPage(1) }
   return (
     <main className={intro}>
-      <div className="hero"><div><h1>Bisnis</h1><p>Kelola bisnis yang memakai Loyalin. Data pelanggan mereka tidak ditampilkan di sini.</p></div></div>
+      <div className="hero"><div><h1>Bisnis</h1><p>Kelola bisnis yang memakai Stampin. Data pelanggan mereka tidak ditampilkan di sini.</p></div></div>
       <section className="panel members-panel">
         <div className="members-toolbar">
           <h2>Daftar bisnis <span className="member-count">{number(businesses.length)}</span></h2>

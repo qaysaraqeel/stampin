@@ -16,7 +16,7 @@ export default function Ringkasan() {
   const busy = businesses.filter(shop => shop.stamps > 0).sort((a, b) => b.stamps - a.stamps).slice(0, 5)
   return (
     <main className={page} id="overview">
-      <div className="hero"><div><h1>{greeting()}, Super Admin.</h1><p>Ringkasan semua bisnis yang memakai Loyalin{samples > 0 && `, termasuk ${samples} bisnis contoh`}.</p></div></div>
+      <div className="hero"><div><h1>{greeting()}, Super Admin.</h1><p>Ringkasan semua bisnis yang memakai Stampin{samples > 0 && `, termasuk ${samples} bisnis contoh`}.</p></div></div>
       <section className="metrics" aria-label="Ringkasan platform">
         <article className="metric"><div className="metric-top"><span>Bisnis aktif</span><Icon name="shop" size={19} /></div>
           <strong><CountUp text={number(total(shop => Number(shop.status === 'active')))} /></strong><small>{number(joined)} bisnis baru dalam 30 hari</small></article>
