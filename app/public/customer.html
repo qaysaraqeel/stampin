@@ -683,7 +683,8 @@ function setShareBusy(busy){$('share-open').disabled=$('download-image').disable
 // The parent looks up the visits. Without an answer only the card is shared.
 function loadStory(){return new Promise(done=>{
  const end=found=>{clearTimeout(timer);removeEventListener('message',receive);done(found)},timer=setTimeout(end,6000,null);
- const receive=e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='stampin-story')end(e.data.story)};
+ // No e.source check: Safari gives another source for a reply sent after a wait. Same origin is enough.
+ const receive=e=>{if(e.origin===location.origin&&e.data?.type==='stampin-story'&&'story' in e.data)end(e.data.story)};
  addEventListener('message',receive);parent.postMessage({type:'stampin-story'},location.origin)})}
 // The pictures only show what wrapped.js is given here: never the name, phone number, card number or link.
 const story=StampinStory({root:shareSheet,canvas:$('share-view'),bars:$('share-bars'),light:$('share-light'),dark:$('share-dark'),prev:$('share-prev'),next:$('share-next'),hint:$('share-hint')});
