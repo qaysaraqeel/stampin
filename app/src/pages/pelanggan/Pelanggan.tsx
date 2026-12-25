@@ -71,16 +71,17 @@ function Portal({ token }: { token: string }) {
   }} />
   return (
     <>
-      <CustomerPage message={JSON.stringify(card)} onLevelSeen={() => void supabase.rpc('portal_seen_level', { p_token: token }).then()} onFace={pick} />
+      <CustomerPage message={JSON.stringify(card)} onLevelSeen={() => void supabase.rpc('portal_seen_level', { p_token: token }).then()} onFace={pick}
+        onStory={async () => (await supabase.rpc('portal_story', { p_token: token }).abortSignal(AbortSignal.timeout(5000))).data} />
       {(offline || unsaved) && <p className="pelanggan-offline" role="status">{offline ? 'Koneksi terputus. Yang tampil adalah data terakhir.' : 'Wajah belum tersimpan. Pilih lagi untuk mencoba.'}</p>}
     </>
   )
 }
 
-function CustomerPage({ message, onLevelSeen, onFace }: { message: string; onLevelSeen: () => void; onFace: (face: number) => void }) {
-  const frame = useRef<HTMLIFrameElement>(null), seen = useRef(onLevelSeen), picked = useRef(onFace)
+function CustomerPage({ message, onLevelSeen, onFace, onStory }: { message: string; onLevelSeen: () => void; onFace: (face: number) => void; onStory: () => Promise<unknown> }) {
+  const frame = useRef<HTMLIFrameElement>(null), seen = useRef(onLevelSeen), picked = useRef(onFace), story = useRef(onStory)
   const [ready, setReady] = useState(false), [shown, setShown] = useState(false)
-  useEffect(() => { seen.current = onLevelSeen; picked.current = onFace })
+  useEffect(() => { seen.current = onLevelSeen; picked.current = onFace; story.current = onStory })
   useEffect(() => {
     const receive = (event: MessageEvent) => {
       if (event.source !== frame.current?.contentWindow) return
@@ -88,6 +89,7 @@ function CustomerPage({ message, onLevelSeen, onFace }: { message: string; onLev
       if (event.data?.type === 'stampin-portal-shown') setShown(true)
       if (event.data?.type === 'stampin-level-seen') seen.current()
       if (event.data?.type === 'stampin-face') picked.current(event.data.face)
+      if (event.data?.type === 'stampin-story') void story.current().then(found => frame.current?.contentWindow?.postMessage({ type: 'stampin-story', story: found }, location.origin))
     }
     addEventListener('message', receive)
     return () => removeEventListener('message', receive)

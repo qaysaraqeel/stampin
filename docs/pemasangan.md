@@ -17,7 +17,7 @@ Di **Authentication > Users > Add user**, buat satu akun dengan **Auto Confirm U
 
 ## 3. Aktifkan banyak bisnis
 
-Jalankan delapan file berikut di **SQL Editor**:
+Jalankan sembilan file berikut di **SQL Editor**:
 
 1. `migrations/0004_many_businesses.sql`
 2. `migrations/0005_signup.sql`
@@ -27,6 +27,7 @@ Jalankan delapan file berikut di **SQL Editor**:
 6. `migrations/0009_ai_credits.sql`
 7. `migrations/0010_telegram.sql`
 8. `migrations/0011_telegram_answers.sql`
+9. `migrations/0012_story.sql`
 
 Untuk mencoba pendaftaran bisnis, buka **Authentication > Sign In / Providers**. Nyalakan **Allow new users to sign up** dan matikan **Confirm email**. Pengaturan ini hanya untuk demo, karena siapa pun dapat mendaftar tanpa membuktikan emailnya.
 

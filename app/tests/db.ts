@@ -26,6 +26,7 @@ export async function openDb() {
   await pg.exec(file('migrations/0009_ai_credits.sql'))
   await pg.exec(file('migrations/0010_telegram.sql'))
   await pg.exec(file('migrations/0011_telegram_answers.sql'))
+  await pg.exec(file('migrations/0012_story.sql'))
   await pg.exec('delete from business where sample') // most tests count rows; admin.test.ts brings the samples back
 
   const rows = async <T = any>(sql: string, args: unknown[] = []) => (await pg.query<T>(sql, args)).rows
